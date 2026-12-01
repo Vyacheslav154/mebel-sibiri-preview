@@ -127,18 +127,56 @@ header nav { justify-self:center }
  .tools a,.tools button { width:clamp(34px,10vw,42px) }
 }
 @media(prefers-reduced-motion:reduce) { .mosaic img { transition:none } }
+
+.showcase{position:relative;overflow:hidden;color:#fff;background:#31271f}
+.slides{display:flex;transition:transform .75s cubic-bezier(.22,.7,.25,1)}
+.showcase.second .slides{transform:translateX(-100%)}
+.slide{flex:0 0 100%;min-width:0;position:relative;isolation:isolate;display:grid;align-items:center;min-height:clamp(455px,41.8vw,700px)}
+.slide img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;z-index:-2}
+.slide.home:before{content:'';position:absolute;inset:0;z-index:-1;background:linear-gradient(90deg,#1d140ec4,transparent 68%)}
+.slide .copy{margin-left:5%;padding:44px 0 88px;width:min(90%,560px)}
+.slide h1,.slide h2{font:400 clamp(58px,6.6vw,104px)/.98 Georgia,serif;letter-spacing:-.05em;margin:15px 0}
+.slide p{margin:0 0 24px;font-size:clamp(16px,1.4vw,21px)}
+.trade{background:#332c25}
+.trade img{width:59%;left:auto}
+.trade .copy{max-width:39%}
+.slide-controls{position:absolute;bottom:15px;left:5%;display:flex;align-items:center;background:#201b17df;border-radius:4px;padding:3px}
+.slide-controls button{font:inherit;font-size:14px;cursor:pointer;background:transparent;color:white;border:0;padding:9px 13px;border-radius:2px}
+.slide-controls [aria-pressed=true]{background:#f9f4e9;color:#30251e}
+.projects{background:#eeebe2;margin-bottom:clamp(40px,5vw,86px)}
+.projects h2{margin-top:10px}
+.projects .action,.model .action{background:#44392f;color:white}
+.cases{display:grid;grid-template-columns:1.2fr 1fr;gap:clamp(16px,3vw,48px)}
+.cases img{width:100%;height:clamp(190px,24vw,390px);object-fit:cover;display:block;margin-bottom:14px}
+.cases small{color:#665747}.cases h3{margin:5px 0}.cases p{margin:4px 0}
+.more-projects{display:flex;align-items:center;justify-content:space-between;gap:12px 25px;flex-wrap:wrap;border-top:1px solid #c8bfb2;padding-top:20px;margin-top:30px}
+.more-projects span{color:#695f54}.more-projects a:hover,.cases a:hover h3{text-decoration:underline}
+.model{background:#f2e7db;color:#392d26}
+.model .wrap{gap:6%}.model h2{color:#603648}
+.model .base{background:#fffaf4;color:#392d26;padding:clamp(22px,3.8vw,60px);border-top:3px solid #98586e}
+.model .switch button{border-color:#a49283}.model .switch button[aria-pressed=true]{background:#63364b;color:white}
+.motion-study{height:170px;background:radial-gradient(ellipse,#f6ece5,#eadacb);border:0}
+.motion-study span{color:#5d4c40}.motion-seat{background:#9e637b;border-color:#78475e;box-shadow:3px 7px 12px #50313e35}
+.motion-base i{background:#675747}
+@media(max-width:700px){.slide{min-height:490px;align-items:end}.slide .copy{padding:35px 0 74px}.slide.home img{object-position:60% center}.slide.home:before,.slide.trade:before{content:'';position:absolute;inset:0;z-index:-1;background:linear-gradient(0deg,#1e1612f0,transparent 83%)}.trade img{width:100%}.trade .copy{max-width:90%}.cases{grid-template-columns:1fr}.cases img{height:auto;aspect-ratio:1.65}.slide h1,.slide h2{font-size:52px}.more-projects{align-items:flex-start;flex-direction:column}}
+@media(prefers-reduced-motion:reduce){.slides{transition:none}}
 </style></head><body id="top">
 <div class="utility"><div class="wrap"><span>Фабрика в Новосибирске</span><a href="tel:+79831330002">+7 (983) 133-00-02</a></div></div>
 <header><div class="wrap"><a class="brand" href="#top"><i class="mark" aria-hidden="true"></i>Мебель Сибири</a><nav aria-label="Основное меню"><a href="#catalog">Каталог</a><a href="#collections">Коллекции</a><a href="#business">Для бизнеса</a><a href="#contacts">Контакты</a></nav><div class="tools"><button id="find" aria-label="Поиск" title="Поиск" aria-controls="search" aria-expanded="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.8"/><path d="m16 16 5 5"/></svg></button><a aria-label="Личный кабинет" title="Личный кабинет" href="https://mebelsibiri.com/users"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="7" r="3.6"/><path d="M4.6 21v-2a7.4 7.4 0 0 1 14.8 0v2"/></svg></a><a aria-label="Корзина" title="Корзина" href="https://mebelsibiri.com/magazin/cart"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 4h3l2.4 12h11.3L21 7H6"/><circle cx="9" cy="20" r="1"/><circle cx="18" cy="20" r="1"/></svg></a></div></div>
 <form id="search" action="https://mebelsibiri.com/magazin/search" method="get" hidden><label for="query">Поиск по каталогу</label><input id="query" type="search" name="s[name]" placeholder="Название модели" required><button>Найти</button></form></header>
-<main><section class="hero" aria-labelledby="hero-title">
-<img src="kitchen.jpg" alt="Визуализация кухни с мягкими креслами коллекции «Бостон» у деревянного стола" width="1939" height="811" fetchpriority="high">
-<div class="wrap"><span class="eyebrow">Кресла для столовой</span><h1 id="hero-title">Коллекция <br>«Бостон»</h1><a class="action" href="https://mebelsibiri.com/folder/kresla-i-stulya">Смотреть кресла</a></div></section>
+<main><section class="showcase" aria-label="Направления фабрики"><div class="slides">
+<div class="slide home"><img src="kitchen.jpg" alt="Визуализация кухни с креслами коллекции Бостон" fetchpriority="high"><div class="copy"><span class="eyebrow">Коллекция «Бостон»</span><h1>Boston 7</h1><p>С поворотным или фиксированным основанием</p><a class="action" href="#boston7">Выбрать исполнение</a></div></div>
+<div class="slide trade" inert aria-hidden="true"><img src="https://mebelsibiri.com/thumb/2/9BI3g-40Z1mb3e189GCS2Q/800r600/d/8.jpg" alt="Мягкие кресла и диваны в ресторане Spaten-Haus"><div class="copy"><span class="eyebrow">По вашим размерам и эскизам</span><h2>Мебель<br>для бизнеса</h2><p>Рестораны, офисы и банки</p><a class="action" href="#business">Смотреть проекты</a></div></div></div>
+<div class="slide-controls"><button data-slide="0" aria-pressed="true">Boston 7</button><button data-slide="1" aria-pressed="false">Для бизнеса</button><button class="playback" aria-label="Приостановить смену баннеров">Ⅱ</button></div></section>
 
 <section id="collections" class="section wrap"><div class="sectionhead"><h2>Коллекции фабрики</h2></div>
 <div class="cards"><a class="card" href="https://mebelsibiri.com/product/divan-relaks"><figure><img src="relax.webp" alt="Диван и кресло «Релакс» в интерьере" loading="lazy"></figure><h3>Релакс</h3><small>Диваны и кресла</small></a>
 <a class="card" href="https://mebelsibiri.com/folder/kresla-i-stulya"><figure><img src="assets/rooms-0.jpg" alt="Фиолетовое кресло с округлой спинкой" loading="lazy"></figure><h3>Бостон</h3><small>Коллекция кресел</small></a>
 <a class="card" href="https://mebelsibiri.com/folder/kresla"><figure><img src="assets/rooms-1.jpg" alt="Кресло «Боно» на деревянных ножках" loading="lazy"></figure><h3>Боно</h3><small>Кресла</small></a></div></section>
+<section id="business" class="projects section"><div class="wrap"><div class="sectionhead"><div><span class="eyebrow">Индивидуальные проекты</span><h2>Мебель для бизнеса</h2></div><a class="action" href="tel:+79831330002">Обсудить проект</a></div><div class="cases">
+<a href="https://mebelsibiri.com/mebel-dlya-obshchestvennyh-intererov/album/nemeckij-pivnoj-restoran-spaten-haus-g-samara"><img loading="lazy" src="https://mebelsibiri.com/thumb/2/9BI3g-40Z1mb3e189GCS2Q/800r600/d/8.jpg" alt="Кресла и диваны в зале ресторана"><small>Аэропорт Самары</small><h3>Spaten-Haus</h3><p>Диваны, столы и деревянная отделка зала.</p></a>
+<a href="https://mebelsibiri.com/mebel-dlya-obshchestvennyh-intererov/album/chajhona-kuragadivan-g-novosibirsk-trc-aura"><img loading="lazy" src="https://mebelsibiri.com/thumb/2/Wsh2HWjqpWm3EIfnGnPCXA/800r600/d/12_207.jpg" alt="Стёганые диваны и деревянные детали интерьера чайхоны"><small>Новосибирск, ТРЦ «Аура»</small><h3>Курагадиван</h3><p>Мягкая мебель и столярные изделия для чайхоны.</p></a></div>
+<div class="more-projects"><span>Ещё проекты</span><a href="https://www.instagram.com/mebelsibiri/reel/De4wYVKoh9E/">«Аэрогриль» в Толмачёво</a><a href="https://www.instagram.com/mebelsibiri/reel/CjIWSFcrbuA/">Офис «Русский Ювелир» · Boston 7</a><a class="under" href="https://mebelsibiri.com/portfolio">Все проекты</a></div></div></section>
 <section class="section wrap catalog" id="catalog"><h2>Каталог</h2><div class="mosaic">
 <a href="https://mebelsibiri.com/folder/divany"><img src="assets/mosaic-0.jpg" loading="lazy" alt=""><span>Диваны</span></a>
 <a href="https://mebelsibiri.com/folder/kresla-i-stulya"><img src="assets/mosaic-1.jpg" loading="lazy" alt=""><span>Кресла и стулья</span></a>
@@ -155,8 +193,8 @@ header nav { justify-self:center }
 </div></div></section>
 <section id="boston7" class="model"><div class="wrap"><div><div class="over">Кресло с выбором основания</div><h2>Boston 7</h2><p>Boston 7 разработал основатель компании, конструктор с опытом более 30 лет в мебельной отрасли.</p><a class="under" href="https://www.instagram.com/mebelsibiri/reel/DebiPGTooo_/" target="_blank" rel="noopener">Посмотреть поворот кресла в Instagram</a></div><div class="base"><div class="motion-study" aria-label="Схематичный вид механизма сверху">
   <div class="motion-base"><i></i><i></i></div><div class="motion-seat"></div>
-  <span>Схема · вид сверху</span></div><strong>Выберите основание</strong><div class="switch"><button aria-pressed="true" data-copy="Сиденье поворачивается. Можно развернуться к собеседнику, оставив кресло на месте.">Поворотное</button><button aria-pressed="false" data-copy="Сиденье закреплено на основании. Чтобы изменить направление посадки, поверните кресло целиком.">Неподвижное</button></div><p id="description" aria-live="polite">Сиденье поворачивается. Можно развернуться к собеседнику, оставив кресло на месте.</p><a class="under" href="tel:+79831330002">Уточнить цену и наличие</a></div></div></section>
-<section id="business" class="business section wrap"><h2>Мебель для бизнеса</h2><div><p>Проектируем и изготавливаем мебель для ресторанов, кафе и банков.</p><a class="textlink" href="https://mebelsibiri.com/portfolio">Смотреть выполненные проекты</a></div></section></main>
+  <span>Схема · вид сверху</span></div><strong>Выберите основание</strong><div class="switch"><button aria-pressed="true" data-copy="Сиденье поворачивается. Можно развернуться к собеседнику, оставив кресло на месте.">Поворотное</button><button aria-pressed="false" data-copy="Сиденье закреплено на основании. Чтобы изменить направление посадки, поверните кресло целиком.">Фиксированное</button></div><p id="description" aria-live="polite">Сиденье поворачивается. Можно развернуться к собеседнику, оставив кресло на месте.</p><a class="action" href="tel:+79831330002">Уточнить цену и наличие</a></div></div></section>
+</main>
 <footer id="contacts"><div class="wrap"><a class="brand" href="#top"><i class="mark" aria-hidden="true"></i>Мебель Сибири</a><address>Новосибирск, ул. Станционная, 30а, к. 44</address><a href="tel:+79831330002">+7 (983) 133-00-02</a></div></footer>
 <script>
 const find = document.getElementById('find');
@@ -171,6 +209,38 @@ searchForm.addEventListener('keydown', event => {
   if (event.key === 'Escape') toggleSearch(false);
 });
 
+const showcase = document.querySelector('.showcase');
+const slides = Array.from(showcase.querySelectorAll('.slide'));
+const selectors = Array.from(showcase.querySelectorAll('[data-slide]'));
+const playback = showcase.querySelector('.playback');
+let selected = 0;
+let paused = matchMedia('(prefers-reduced-motion: reduce)').matches;
+let timer;
+function showSlide(index) {
+  selected = index;
+  showcase.classList.toggle('second', index === 1);
+  slides.forEach((slide, i) => {
+    slide.inert = i !== index;
+    slide.setAttribute('aria-hidden', String(i !== index));
+    selectors[i].setAttribute('aria-pressed', String(i === index));
+  });
+}
+function schedule() {
+  clearInterval(timer);
+  playback.textContent = paused ? '▶' : 'Ⅱ';
+  playback.setAttribute('aria-label', paused ? 'Включить смену баннеров' : 'Приостановить смену баннеров');
+  if (!paused && !document.hidden) timer = setInterval(() => {
+    if (!slides[selected].contains(document.activeElement)) showSlide(1 - selected);
+  }, 8500);
+}
+selectors.forEach((button, i) => button.addEventListener('click', () => {
+  paused = true;
+  showSlide(i);
+  schedule();
+}));
+playback.addEventListener('click', () => { paused = !paused; schedule(); });
+document.addEventListener('visibilitychange', schedule);
+schedule();
 const study = document.querySelector('.motion-study');
 function demonstrate() {
   study.classList.remove('play');
