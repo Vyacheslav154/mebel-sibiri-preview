@@ -169,12 +169,21 @@ header nav { justify-self:center }
 .factory-copy .factory-lead {font:normal clamp(23px,2.2vw,34px)/1.2 Georgia,serif;letter-spacing:-.025em;max-width:27ch}
 .factory-copy .under {display:inline-block;margin-top:12px}
 @media(max-width:850px){.factory-layout{grid-template-columns:1fr;gap:28px}.factory-image{aspect-ratio:1.65}header nav{flex-wrap:wrap}}
+.slide.home{background:#40352b}
+.boston-film{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;object-position:right center;z-index:-2}
+.slide.home:before{background:linear-gradient(90deg,#30261ff5 0%,#30261fe0 20%,#30261f85 40%,transparent 60%)}
+@media(max-width:700px){
+ .slide.home{display:flex;flex-direction:column;justify-content:center;align-items:stretch}
+ .slide.home:before{display:none}
+ .boston-film{position:static;height:auto;aspect-ratio:16/9;z-index:auto}
+ .slide.home .copy{margin-left:5%;padding:20px 0 74px}
+}
 </style></head><body id="top">
 <div class="utility"><div class="wrap"><span>Фабрика в Новосибирске</span><a href="tel:+79831330002">+7 (983) 133-00-02</a></div></div>
 <header><div class="wrap"><a class="brand" href="#top"><i class="mark" aria-hidden="true"></i>Мебель Сибири</a><nav aria-label="Основное меню"><a href="#catalog">Каталог</a><a href="#collections">Коллекции</a><a href="#business">Для бизнеса</a><a href="#factory">О фабрике</a><a href="#contacts">Контакты</a></nav><div class="tools"><button id="find" aria-label="Поиск" title="Поиск" aria-controls="search" aria-expanded="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.8"/><path d="m16 16 5 5"/></svg></button><a aria-label="Личный кабинет" title="Личный кабинет" href="https://mebelsibiri.com/users"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="7" r="3.6"/><path d="M4.6 21v-2a7.4 7.4 0 0 1 14.8 0v2"/></svg></a><a aria-label="Корзина" title="Корзина" href="https://mebelsibiri.com/magazin/cart"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 4h3l2.4 12h11.3L21 7H6"/><circle cx="9" cy="20" r="1"/><circle cx="18" cy="20" r="1"/></svg></a></div></div>
 <form id="search" action="https://mebelsibiri.com/magazin/search" method="get" hidden><label for="query">Поиск по каталогу</label><input id="query" type="search" name="s[name]" placeholder="Название модели" required><button>Найти</button></form></header>
 <main><section class="showcase" aria-label="Направления фабрики"><div class="slides">
-<div class="slide home"><img src="kitchen.jpg" alt="Визуализация кухни с креслами коллекции Бостон" fetchpriority="high"><div class="copy"><span class="eyebrow">Коллекция «Бостон»</span><h1>Boston 7</h1><p>С поворотным или фиксированным основанием</p><a class="action" href="#boston7">Выбрать исполнение</a></div></div>
+<div class="slide home"><video class="boston-film" muted playsinline preload="auto" poster="assets/boston-poster.jpg" aria-label="Мужчина садится в кресло Boston 7 и поворачивается к столу" src="assets/boston-hero.mp4"></video><div class="copy"><span class="eyebrow">Коллекция «Бостон»</span><h1>Boston 7</h1><p>С поворотным или фиксированным основанием</p><a class="action" href="#boston7">Выбрать исполнение</a></div></div>
 <div class="slide trade" inert aria-hidden="true"><img src="https://mebelsibiri.com/thumb/2/9BI3g-40Z1mb3e189GCS2Q/800r600/d/8.jpg" alt="Мягкие кресла и диваны в ресторане Spaten-Haus"><div class="copy"><span class="eyebrow">По вашим размерам и эскизам</span><h2>Мебель<br>для бизнеса</h2><p>Рестораны, офисы и банки</p><a class="action" href="#business">Смотреть проекты</a></div></div></div>
 <div class="slide-controls"><button data-slide="0" aria-pressed="true">Boston 7</button><button data-slide="1" aria-pressed="false">Для бизнеса</button><button class="playback" aria-label="Приостановить смену баннеров">Ⅱ</button></div></section>
 
@@ -234,10 +243,12 @@ const showcase = document.querySelector('.showcase');
 const slides = Array.from(showcase.querySelectorAll('.slide'));
 const selectors = Array.from(showcase.querySelectorAll('[data-slide]'));
 const playback = showcase.querySelector('.playback');
+const film = showcase.querySelector('.boston-film');
 let selected = 0;
 let paused = matchMedia('(prefers-reduced-motion: reduce)').matches;
 let timer;
 function showSlide(index) {
+  if (index !== selected) film.currentTime = 0;
   selected = index;
   showcase.classList.toggle('second', index === 1);
   slides.forEach((slide, i) => {
@@ -246,14 +257,35 @@ function showSlide(index) {
     selectors[i].setAttribute('aria-pressed', String(i === index));
   });
 }
-function schedule() {
-  clearInterval(timer);
-  playback.textContent = paused ? '▶' : 'Ⅱ';
-  playback.setAttribute('aria-label', paused ? 'Включить смену баннеров' : 'Приостановить смену баннеров');
-  if (!paused && !document.hidden) timer = setInterval(() => {
-    if (!slides[selected].contains(document.activeElement)) showSlide(1 - selected);
-  }, 8500);
+function advance() {
+  if (paused || document.hidden) return;
+  if (slides[selected].contains(document.activeElement)) {
+    timer = setTimeout(advance, 1000);
+    return;
+  }
+  showSlide(1 - selected);
+  schedule();
 }
+function schedule() {
+  clearTimeout(timer);
+  playback.textContent = paused ? '▶' : 'Ⅱ';
+  playback.setAttribute('aria-label', paused ? 'Включить показ баннеров' : 'Приостановить показ баннеров');
+  if (paused || document.hidden || selected !== 0) film.pause();
+  if (paused || document.hidden) return;
+  if (selected === 0 && !film.error) {
+    if (film.ended) film.currentTime = 0;
+    film.play().catch(() => {
+      if (!paused && !document.hidden && selected === 0 && film.paused) {
+        clearTimeout(timer);
+        timer = setTimeout(advance, 8500);
+      }
+    });
+  } else {
+    timer = setTimeout(advance, 8500);
+  }
+}
+film.addEventListener('ended', advance);
+film.addEventListener('error', schedule);
 selectors.forEach((button, i) => button.addEventListener('click', () => {
   paused = true;
   showSlide(i);
