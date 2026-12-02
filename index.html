@@ -358,7 +358,7 @@ html:has(.mobile-menu[open]) { overflow:hidden }
 </div></section>
 <section id="boston7" class="model"><div class="wrap model-design">
 <div class="model-title"><div class="over">Дизайн фабрики</div><h2>Бостон 7</h2></div>
-<figure class="design-mat"><video class="design-film" autoplay loop controls muted playsinline preload="metadata" poster="assets/boston7-orbit.webp" aria-label="Кресло Бостон 7 целиком и фактура обивки крупным планом"><source src="assets/boston7-orbit.mp4" type="video/mp4"></video></figure>
+<figure class="design-mat"><video class="design-film" autoplay loop muted playsinline preload="metadata" poster="assets/boston7-orbit.webp" aria-label="Кресло Бостон 7 целиком и фактура обивки крупным планом"><source src="assets/boston7-orbit.mp4" type="video/mp4"></video></figure>
 <div class="model-details"><p>У Бостон 7 спинка плавно переходит в подлокотники. Сбоку виден просвет над сиденьем, а со спины — непрерывная линия обивки. Эту форму разработали на фабрике «Мебель Сибири».</p><p>Кресло выпускается с фиксированным и поворотным основанием.</p><a class="action" href="tel:+79831330002">Уточнить цену и наличие</a></div>
 </div></section>
 <section id="hits" class="hits"><div class="section wrap"><h2>Хиты продаж</h2><div class="products">
@@ -377,7 +377,7 @@ html:has(.mobile-menu[open]) { overflow:hidden }
 <div class="more-projects"><span>Ещё проекты</span><a href="https://www.instagram.com/mebelsibiri/reel/De4wYVKoh9E/">«Аэрогриль» в Толмачёво</a><a href="https://www.instagram.com/mebelsibiri/reel/CjIWSFcrbuA/">Офис «Русский Ювелир» · Бостон 7</a><a class="under" href="https://mebelsibiri.com/portfolio">Все проекты</a></div></div></section>
 <section class="factory" id="factory" aria-labelledby="factory-title">
   <div class="wrap factory-layout">
-    <video class="factory-film" width="640" height="480" muted loop playsinline controls preload="none" poster="assets/factory-process.jpg" aria-label="На фабрике Мебель Сибири: фрезеровка, раскрой и сборка поворотного основания кресла" src="assets/factory-process.mp4"></video>
+    <video class="factory-film" width="640" height="480" muted loop playsinline preload="none" poster="assets/factory-process.jpg" aria-label="На фабрике Мебель Сибири: фрезеровка, раскрой и сборка поворотного основания кресла" src="assets/factory-process.mp4"></video>
     <div class="factory-copy"><div class="factory-city">Новосибирск</div>
       <h2 id="factory-title">О фабрике</h2>
       <p class="factory-lead">Мы проектируем и делаем мебель в&nbsp;Новосибирске.</p>
@@ -526,6 +526,23 @@ showcase.querySelector('.carousel-next').addEventListener('click', () => moveSli
 playback.addEventListener('click', () => { paused = !paused; schedule(); });
 document.addEventListener('visibilitychange', schedule);
 schedule();
+for (const video of document.querySelectorAll('.design-film, .factory-film')) {
+  const subject = video.getAttribute('aria-label');
+  const label = () => video.setAttribute('aria-label', subject + (video.paused ? '. Воспроизвести' : '. Приостановить'));
+  const toggle = () => video.paused ? video.play().catch(label) : video.pause();
+  video.tabIndex = 0;
+  video.setAttribute('role', 'button');
+  label();
+  video.addEventListener('play', label);
+  video.addEventListener('pause', label);
+  video.addEventListener('click', toggle);
+  video.addEventListener('keydown', event => {
+    if (event.key === ' ' || event.key === 'Enter') {
+      event.preventDefault();
+      if (!event.repeat) toggle();
+    }
+  });
+}
 const factoryFilm = document.querySelector('.factory-film');
 const factoryObserver = new IntersectionObserver(entries => {
   if (entries[0].isIntersecting) {
