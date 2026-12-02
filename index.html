@@ -253,6 +253,20 @@ header nav{gap:clamp(10px,1.65vw,28px)}
 @media(prefers-reduced-motion:reduce){header,header .wrap,header .tools svg{transition:none}}
 .quick-contact{position:fixed;right:max(18px,env(safe-area-inset-right));bottom:max(18px,env(safe-area-inset-bottom));z-index:25;color:#332c26}
 .contact-toggle{display:grid;place-items:center;position:relative;width:56px;height:56px;padding:0;border:1px solid #ffffff55;border-radius:50%;background:#4a3c31;color:#fffaf2;box-shadow:0 3px 16px #2b211b35;cursor:pointer}
+@media(prefers-reduced-motion:no-preference){
+ .contact-toggle::before,.contact-toggle::after{
+  content:"";position:absolute;inset:-1px;border-radius:50%;pointer-events:none;
+  border:1px solid #73604d;box-shadow:0 0 0 1px #fff5e340;
+  opacity:0;animation:contact-ripple 2s ease-out infinite
+ }
+ .contact-toggle::after{animation-delay:.23s}
+ .contact-toggle[aria-expanded=true]::before,.contact-toggle[aria-expanded=true]::after{visibility:hidden}
+ .contact-toggle[aria-expanded=true]::before,.contact-toggle[aria-expanded=true]::after,.contact-toggle[aria-expanded=true] .contact-cycle svg{animation-play-state:paused}
+}
+@keyframes contact-ripple{
+ 0%{transform:scale(1);opacity:.64}
+ 64%,100%{transform:scale(1.38);opacity:0}
+}
 .quick-contact svg{width:24px;height:24px;display:block}
 .contact-cycle,.contact-close{position:absolute;inset:0;display:grid;place-items:center;transition:opacity .2s,transform .25s}
 .contact-cycle svg{grid-area:1/1;opacity:0;animation:contact-swap 6s ease-in-out infinite}
