@@ -297,9 +297,6 @@ html:has(.mobile-menu[open]) { overflow:hidden }
 .menu-close,.menu-trigger { color:inherit; border:0; background:transparent; width:44px; height:44px; padding:10px; cursor:pointer }
 .menu-close svg,.menu-trigger svg { width:24px; height:24px; display:block }
 .menu-body { padding-block:22px; display:grid; gap:18px }
-.menu-body form { display:flex; border-bottom:1px solid #bcb4aa }
-.menu-body input { width:100%; min-width:0; border:0; padding:12px 0; font:inherit }
-.menu-body form button { border:0; background:none; color:inherit; font:inherit; cursor:pointer }
 .menu-body nav,.menu-foot { display:grid }
 .menu-body nav a { font:400 27px/1.2 Georgia,serif; padding:8px 0 }
 .menu-foot { margin-top:auto; padding-block:12px max(20px,env(safe-area-inset-bottom)); border-top:1px solid #e8e4df }
@@ -307,7 +304,12 @@ html:has(.mobile-menu[open]) { overflow:hidden }
 @media (max-width:1020px) {
  html { scroll-padding-top:68px }
  header .wrap { display:flex; flex-wrap:nowrap; align-items:center; justify-content:space-between; min-height:60px; padding-block:0 }
- header .wrap > :is(nav,.tools,.header-phone) { display:none }
+ header .wrap > :is(nav,.header-phone) { display:none }
+ header .wrap { column-gap:0 }
+ header .tools { margin-inline-start:auto }
+ header .tools a[aria-label="Личный кабинет"] { display:none }
+ header .tools :is(a,button) { width:44px }
+ .showcase .slide { height:100vh; height:100svh }
  .menu-trigger { display:grid; place-items:center; filter:drop-shadow(0 1px 2px var(--outline)) }
 }
 @media (max-width:700px) {
@@ -328,9 +330,9 @@ html:has(.mobile-menu[open]) { overflow:hidden }
 <form id="search" action="https://mebelsibiri.com/magazin/search" method="get" hidden><label for="query">Поиск по каталогу</label><input id="query" type="search" name="s[name]" placeholder="Название модели" required><button>Найти</button></form></header>
 <dialog class="mobile-menu" id="mobile-menu" aria-label="Меню сайта">
 <div class="menu-bar"><a class="brand" href="#top"><i class="mark" aria-hidden="true"></i>Мебель Сибири</a><button type="button" class="menu-close" aria-label="Закрыть меню" autofocus><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="m5 5 14 14M19 5 5 19"/></svg></button></div>
-<div class="menu-body"><form role="search" action="https://mebelsibiri.com/magazin/search" method="get"><input type="search" name="s[name]" aria-label="Поиск по каталогу" placeholder="Поиск по каталогу" required><button>Найти</button></form>
+<div class="menu-body">
 <nav aria-label="Разделы сайта"><a href="#catalog">Каталог</a><a href="#boston7">Boston 7</a><a href="#hits">Хиты продаж</a><a href="#collections">Коллекции</a><a href="#business">Для бизнеса</a><a href="#factory">О фабрике</a><a href="#contacts">Контакты</a></nav></div>
-<div class="menu-foot"><a href="https://mebelsibiri.com/users">Личный кабинет</a><a href="https://mebelsibiri.com/magazin/cart">Корзина</a><a class="header-phone" href="tel:+79831330002">+7 (983) 133-00-02</a></div></dialog>
+<div class="menu-foot"><a href="https://mebelsibiri.com/users">Личный кабинет</a><a class="header-phone" href="tel:+79831330002">+7 (983) 133-00-02</a></div></dialog>
 <main><section class="showcase" aria-label="Направления фабрики"><div class="slides">
 <div class="slide home"><video class="boston-film" muted playsinline preload="auto" poster="assets/boston-poster.jpg" aria-label="Мужчина садится в кресло Boston 7 и поворачивается к столу" src="assets/boston-hero.mp4"></video><div class="copy"><span class="eyebrow">Коллекция «Бостон»</span><h1>Boston 7</h1><p>С поворотным или фиксированным основанием</p><a class="action" href="#boston7">Выбрать исполнение</a></div></div>
 <div class="slide trade" inert aria-hidden="true"><img src="https://mebelsibiri.com/thumb/2/9BI3g-40Z1mb3e189GCS2Q/800r600/d/8.jpg" alt="Мягкие кресла и диваны в ресторане Spaten-Haus"><div class="copy"><span class="eyebrow">По вашим размерам и эскизам</span><h2>Мебель<br>для бизнеса</h2><p>Рестораны, офисы и банки</p><a class="action" href="#business">Смотреть проекты</a></div></div></div>
@@ -407,9 +409,19 @@ quickContact.addEventListener('focusout', event => {
 const siteHeader = document.querySelector('header');
 function updateHeader() {
   const blend = Math.min(1, Math.max(0, window.scrollY / 88));
-  siteHeader.style.setProperty('--scroll-blend', (blend * 100).toFixed(2) + '%');
+  const value = (blend * 100).toFixed(2) + '%';
+  if (siteHeader.style.getPropertyValue('--scroll-blend') !== value) {
+    siteHeader.style.setProperty('--scroll-blend', value);
+  }
 }
-window.addEventListener('scroll', updateHeader, { passive: true });
+let headerFrame = 0;
+window.addEventListener('scroll', () => {
+  if (headerFrame) return;
+  headerFrame = requestAnimationFrame(() => {
+    headerFrame = 0;
+    updateHeader();
+  });
+}, { passive: true });
 window.addEventListener('pageshow', updateHeader);
 updateHeader();
 const find = document.getElementById('find');
