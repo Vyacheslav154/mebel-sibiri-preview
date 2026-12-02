@@ -325,6 +325,12 @@ html:has(.mobile-menu[open]) { overflow:hidden }
  .quick-contact { right:16px; bottom:max(16px,env(safe-area-inset-bottom)) }
 }
 
+.model .model-design { display:grid; grid-template-columns:1fr minmax(240px,.75fr); grid-template-areas:"title film" "details film"; column-gap:6%; row-gap:0; align-items:start }
+.model-title { grid-area:title; align-self:end }
+.model-details { grid-area:details }
+.model-details p:first-child {margin-top:0}
+.design-film { grid-area:film; display:block; width:min(100%,340px); aspect-ratio:9/16; justify-self:center; object-fit:contain; background:#282520 }
+@media(max-width:700px){.model .model-design { grid-template-columns:1fr; grid-template-areas:"title" "film" "details"; gap:20px }.model-title h2{margin-bottom:0}.design-film{width:min(100%,310px)}}
 </style></head><body id="top">
 <header><div class="wrap"><a class="brand" href="#top"><i class="mark" aria-hidden="true"></i>Мебель Сибири</a><nav aria-label="Основное меню"><a href="#catalog">Каталог</a><a href="#collections">Коллекции</a><a href="#business">Для бизнеса</a><a href="#factory">О фабрике</a><a href="#contacts">Контакты</a></nav><a class="header-phone" href="tel:+79831330002">+7 (983) 133-00-02</a><div class="tools"><button id="find" aria-label="Поиск" title="Поиск" aria-controls="search" aria-expanded="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.8"/><path d="m16 16 5 5"/></svg></button><a aria-label="Личный кабинет" title="Личный кабинет" href="https://mebelsibiri.com/users"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="7" r="3.6"/><path d="M4.6 21v-2a7.4 7.4 0 0 1 14.8 0v2"/></svg></a><a aria-label="Корзина" title="Корзина" href="https://mebelsibiri.com/magazin/cart"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 4h3l2.4 12h11.3L21 7H6"/><circle cx="9" cy="20" r="1"/><circle cx="18" cy="20" r="1"/></svg></a></div><button type="button" class="menu-trigger" aria-label="Открыть меню" aria-haspopup="dialog" aria-controls="mobile-menu" aria-expanded="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M2 5h20M2 12h20M2 19h20"/></svg></button></div>
 <form id="search" action="https://mebelsibiri.com/magazin/search" method="get" hidden><label for="query">Поиск по каталогу</label><input id="query" type="search" name="s[name]" placeholder="Название модели" required><button>Найти</button></form></header>
@@ -347,11 +353,13 @@ html:has(.mobile-menu[open]) { overflow:hidden }
 <a href="https://mebelsibiri.com/folder/myagkie-steny"><img src="assets/mosaic-4.jpg" loading="lazy" alt=""><span>Мягкие стены</span></a>
 <a href="https://mebelsibiri.com/folder/mebel-dlya-obshchestvennyh-intererov"><img src="assets/mosaic-5.jpg" loading="lazy" alt=""><span>Общественные интерьеры</span></a>
 </div></section>
-<section id="boston7" class="model"><div class="wrap"><div><div class="over">Кресло с выбором основания</div><h2>Boston 7</h2><p>У Boston 7 два варианта основания. Выберите один из них, чтобы посмотреть, как устроена посадка.</p><a class="under" href="https://www.instagram.com/mebelsibiri/reel/DebiPGTooo_/" target="_blank" rel="noopener">Посмотреть поворот кресла в Instagram</a></div><div class="base"><div class="motion-study" aria-label="Схематичный вид механизма сверху">
-  <div class="motion-base"><i></i><i></i></div><div class="motion-seat"></div>
-  <span>Схема · вид сверху</span></div><strong>Выберите основание</strong><div class="switch"><button aria-pressed="true" data-copy="Сиденье поворачивается. Можно развернуться к собеседнику, оставив кресло на месте.">Поворотное</button><button aria-pressed="false" data-copy="Сиденье закреплено на основании. Чтобы изменить направление посадки, поверните кресло целиком.">Фиксированное</button></div><p id="description" aria-live="polite">Сиденье поворачивается. Можно развернуться к собеседнику, оставив кресло на месте.</p><a class="action" href="tel:+79831330002">Уточнить цену и наличие</a></div></div></section>
+<section id="boston7" class="model"><div class="wrap model-design">
+<div class="model-title"><div class="over">Дизайн фабрики</div><h2>Boston 7</h2></div>
+<video class="design-film" controls muted playsinline preload="none" poster="assets/boston7-design.webp" aria-label="Кресло Boston 7 с разных ракурсов"><source src="assets/boston7-design.mp4" type="video/mp4"></video>
+<div class="model-details"><p>У Boston 7 спинка плавно переходит в подлокотники. Сбоку виден просвет над сиденьем, а со спины — непрерывная линия обивки. Эту форму разработали на фабрике «Мебель Сибири».</p><p>Кресло выпускается с фиксированным и поворотным основанием.</p><a class="action" href="tel:+79831330002">Уточнить цену и наличие</a></div>
+</div></section>
 <section id="hits" class="hits"><div class="section wrap"><h2>Хиты продаж</h2><div class="products">
-<a href="#boston7"><img src="assets/boston7-studio.webp" alt="Поворотное кресло Boston 7 в розовой обивке" loading="lazy"><h3>Кресло Boston 7</h3><span>Выбрать исполнение</span></a>
+<a href="#boston7"><img src="assets/boston7-studio.webp" alt="Поворотное кресло Boston 7 в розовой обивке" loading="lazy"><h3>Кресло Boston 7</h3><span>Подробнее о модели</span></a>
 <a href="https://mebelsibiri.com/product/divan-relaks"><img src="assets/products-0.jpg" alt="" loading="lazy"><h3>Диван «Релакс»</h3><span>53 900 ₽</span></a>
 <a href="https://mebelsibiri.com/magazin/product/kreslo-boston-1"><img src="assets/solo.jpg" alt="" loading="lazy"><h3>Кресло «Бостон 1»</h3><span>11 413 ₽</span></a>
 <a href="https://mebelsibiri.com/magazin/product/kreslo-relaks"><img src="assets/products-2.jpg" alt="" loading="lazy"><h3>Кресло «Релакс»</h3><span>42 900 ₽</span></a>
@@ -524,28 +532,4 @@ const factoryObserver = new IntersectionObserver(entries => {
 }, {threshold: 0.25});
 factoryObserver.observe(factoryFilm);
 
-const study = document.querySelector('.motion-study');
-function demonstrate() {
-  study.classList.remove('play');
-  if (document.querySelector('.switch button').getAttribute('aria-pressed') === 'true') {
-    void study.offsetWidth;
-    study.classList.add('play');
-  }
-}
-const observer = new IntersectionObserver(entries => {
-  if (entries.some(entry => entry.isIntersecting)) { demonstrate(); observer.disconnect(); }
-});
-observer.observe(study);
-const buttons = document.querySelectorAll('.switch button');
-const description = document.querySelector('#description');
-for (const button of buttons) {
-  button.addEventListener('click', () => {
-    for (const option of buttons) option.setAttribute('aria-pressed', String(option === button));
-    description.textContent = button.dataset.copy;
-    demonstrate();
-    description.classList.remove('change');
-    void description.offsetWidth;
-    description.classList.add('change');
-  });
-}
 </script></html>
