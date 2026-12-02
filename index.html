@@ -129,8 +129,9 @@ header nav { justify-self:center }
 @media(prefers-reduced-motion:reduce) { .mosaic img { transition:none } }
 
 .showcase{position:relative;overflow:hidden;color:#fff;background:#31271f}
-.slides{display:flex;transition:transform .75s cubic-bezier(.22,.7,.25,1)}
-.showcase.second .slides{transform:translateX(-100%)}
+.slides{display:grid;grid-template-columns:100%}
+.slides>.slide{grid-area:1/1}
+.slides>.slide[inert]{visibility:hidden}
 .slide{flex:0 0 100%;min-width:0;position:relative;isolation:isolate;display:grid;align-items:center;min-height:clamp(455px,41.8vw,700px)}
 .slide img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;z-index:-2}
 .slide.home:before{content:'';position:absolute;inset:0;z-index:-1;background:linear-gradient(90deg,#1d140ec4,transparent 68%)}
@@ -140,9 +141,15 @@ header nav { justify-self:center }
 .trade{background:#332c25}
 .trade img{width:59%;left:auto}
 .trade .copy{max-width:39%}
-.slide-controls{position:absolute;bottom:15px;left:5%;display:flex;align-items:center;background:#201b17df;border-radius:4px;padding:3px}
-.slide-controls button{font:inherit;font-size:14px;cursor:pointer;background:transparent;color:white;border:0;padding:9px 13px;border-radius:2px}
-.slide-controls [aria-pressed=true]{background:#f9f4e9;color:#30251e}
+.carousel-control{position:absolute;z-index:2;display:grid;place-items:center;width:44px;height:44px;padding:0;border:0;border-radius:50%;color:white;background:#211b1738;cursor:pointer}
+.carousel-control:hover,.carousel-control:focus-visible{background:#211b178c}
+.carousel-control svg{width:24px;height:24px;filter:drop-shadow(0 1px 2px #30241b)}
+.carousel-arrow{top:50%;transform:translateY(-50%)}
+.carousel-prev{left:clamp(2px,1vw,18px)}
+.carousel-next{right:clamp(2px,1vw,18px)}
+.playback{left:50%;bottom:16px;transform:translateX(-50%)}
+@media(min-width:701px){.showcase .copy{margin-left:max(6%,58px)}}
+@media(max-width:700px){.carousel-arrow{top:35%}}
 .projects{background:#eeebe2;margin-bottom:clamp(40px,5vw,86px)}
 .projects h2{margin-top:10px}
 .projects .action,.model .action{background:#44392f;color:white}
@@ -159,7 +166,7 @@ header nav { justify-self:center }
 .motion-study span{color:#5d4c40}.motion-seat{background:#9e637b;border-color:#78475e;box-shadow:3px 7px 12px #50313e35}
 .motion-base i{background:#675747}
 @media(max-width:700px){.slide{min-height:490px;align-items:end}.slide .copy{padding:35px 0 74px}.slide.home img{object-position:60% center}.slide.home:before,.slide.trade:before{content:'';position:absolute;inset:0;z-index:-1;background:linear-gradient(0deg,#1e1612f0,transparent 83%)}.trade img{width:100%}.trade .copy{max-width:90%}.cases{grid-template-columns:1fr}.cases img{height:auto;aspect-ratio:1.65}.slide h1,.slide h2{font-size:52px}.more-projects{align-items:flex-start;flex-direction:column}}
-@media(prefers-reduced-motion:reduce){.slides{transition:none}}
+
 .factory {background:#f5f0e8;padding-block:clamp(54px,7vw,114px);color:#322b25}
 .factory-layout {display:grid;grid-template-columns:1.24fr 1fr;align-items:center;gap:clamp(34px,6vw,104px)}
 .factory-image {display:block;width:100%;height:auto;aspect-ratio:1.25;object-fit:cover}
@@ -241,7 +248,7 @@ header nav{gap:clamp(10px,1.65vw,28px)}
  .slide .copy,.slide.trade .copy{padding:60px 0 48px}
  .slide h1,.slide h2{font-size:clamp(34px,7vh,54px);margin:7px 0}
  .slide p{margin-bottom:10px}
- .slide-controls{bottom:4px}
+ .playback{bottom:4px}
 }
 @media(prefers-reduced-motion:reduce){header,header .wrap,header .tools svg{transition:none}}
 </style></head><body id="top">
@@ -250,7 +257,9 @@ header nav{gap:clamp(10px,1.65vw,28px)}
 <main><section class="showcase" aria-label="Направления фабрики"><div class="slides">
 <div class="slide home"><video class="boston-film" muted playsinline preload="auto" poster="assets/boston-poster.jpg" aria-label="Мужчина садится в кресло Boston 7 и поворачивается к столу" src="assets/boston-hero.mp4"></video><div class="copy"><span class="eyebrow">Коллекция «Бостон»</span><h1>Boston 7</h1><p>С поворотным или фиксированным основанием</p><a class="action" href="#boston7">Выбрать исполнение</a></div></div>
 <div class="slide trade" inert aria-hidden="true"><img src="https://mebelsibiri.com/thumb/2/9BI3g-40Z1mb3e189GCS2Q/800r600/d/8.jpg" alt="Мягкие кресла и диваны в ресторане Spaten-Haus"><div class="copy"><span class="eyebrow">По вашим размерам и эскизам</span><h2>Мебель<br>для бизнеса</h2><p>Рестораны, офисы и банки</p><a class="action" href="#business">Смотреть проекты</a></div></div></div>
-<div class="slide-controls"><button data-slide="0" aria-pressed="true">Boston 7</button><button data-slide="1" aria-pressed="false">Для бизнеса</button><button class="playback" aria-label="Приостановить смену баннеров">Ⅱ</button></div></section>
+<button type="button" class="carousel-control carousel-arrow carousel-prev" aria-label="Предыдущий баннер"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 4-8 8 8 8"/></svg></button>
+<button type="button" class="carousel-control carousel-arrow carousel-next" aria-label="Следующий баннер"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 4 8 8-8 8"/></svg></button>
+<button type="button" class="carousel-control playback" aria-label="Приостановить показ баннеров"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5v14 M15 5v14"/></svg></button></section>
 
 <section id="collections" class="section wrap"><div class="sectionhead"><h2>Коллекции фабрики</h2></div>
 <div class="cards"><a class="card" href="https://mebelsibiri.com/product/divan-relaks"><figure><img src="relax.webp" alt="Диван и кресло «Релакс» в интерьере" loading="lazy"></figure><h3>Релакс</h3><small>Диваны и кресла</small></a>
@@ -314,21 +323,33 @@ searchForm.addEventListener('keydown', event => {
 
 const showcase = document.querySelector('.showcase');
 const slides = Array.from(showcase.querySelectorAll('.slide'));
-const selectors = Array.from(showcase.querySelectorAll('[data-slide]'));
+const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
 const playback = showcase.querySelector('.playback');
 const film = showcase.querySelector('.boston-film');
 let selected = 0;
-let paused = matchMedia('(prefers-reduced-motion: reduce)').matches;
+let paused = reducedMotion.matches;
 let timer;
-function showSlide(index) {
-  if (index !== selected) film.currentTime = 0;
-  selected = index;
-  showcase.classList.toggle('second', index === 1);
-  slides.forEach((slide, i) => {
-    slide.inert = i !== index;
-    slide.setAttribute('aria-hidden', String(i !== index));
-    selectors[i].setAttribute('aria-pressed', String(i === index));
-  });
+let animations = [];
+function moveSlide(direction) {
+  animations.forEach(animation => animation.cancel());
+  animations = [];
+  const outgoing = slides[selected];
+  selected = (selected + direction + slides.length) % slides.length;
+  const incoming = slides[selected];
+  outgoing.inert = true;
+  outgoing.setAttribute('aria-hidden', 'true');
+  incoming.inert = false;
+  incoming.setAttribute('aria-hidden', 'false');
+  if (!reducedMotion.matches) {
+    const options = {duration: 650, easing: 'cubic-bezier(.22,.7,.25,1)'};
+    const frame = offset => ({transform: 'translateX(' + offset + '%)', visibility: 'visible'});
+    animations = [
+      outgoing.animate([frame(0), frame(-100 * direction)], options),
+      incoming.animate([frame(100 * direction), frame(0)], options)
+    ];
+  }
+  if (incoming.contains(film)) film.currentTime = 0;
+  schedule();
 }
 function advance() {
   if (paused || document.hidden) return;
@@ -336,12 +357,11 @@ function advance() {
     timer = setTimeout(advance, 1000);
     return;
   }
-  showSlide(1 - selected);
-  schedule();
+  moveSlide(1);
 }
 function schedule() {
   clearTimeout(timer);
-  playback.textContent = paused ? '▶' : 'Ⅱ';
+  playback.innerHTML = paused ? '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m8 5 10 7-10 7z"/></svg>' : '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5v14 M15 5v14"/></svg>';
   playback.setAttribute('aria-label', paused ? 'Включить показ баннеров' : 'Приостановить показ баннеров');
   if (paused || document.hidden || selected !== 0) film.pause();
   if (paused || document.hidden) return;
@@ -359,11 +379,8 @@ function schedule() {
 }
 film.addEventListener('ended', advance);
 film.addEventListener('error', schedule);
-selectors.forEach((button, i) => button.addEventListener('click', () => {
-  paused = true;
-  showSlide(i);
-  schedule();
-}));
+showcase.querySelector('.carousel-prev').addEventListener('click', () => moveSlide(-1));
+showcase.querySelector('.carousel-next').addEventListener('click', () => moveSlide(1));
 playback.addEventListener('click', () => { paused = !paused; schedule(); });
 document.addEventListener('visibilitychange', schedule);
 schedule();
