@@ -394,8 +394,26 @@ footer .footer-layout {display:grid;grid-template-columns:1.15fr 1.25fr .8fr .9f
 .model-details .ozon-price {display:inline-flex;align-items:center;min-height:44px;margin-inline:14px;text-decoration:underline;text-underline-offset:4px}
 .products .market-variant {display:block;margin-top:4px;font-size:13px;color:#625b52}
 .buyer-rating{display:flex;align-items:center;gap:18px;border-top:1px solid #c9c4ba;margin-top:24px;padding-top:20px;line-height:1.35}.buyer-rating strong{font-size:clamp(28px,3vw,44px);font-weight:500;white-space:nowrap;letter-spacing:-.045em}.buyer-rating small{font-size:13px;font-weight:400;letter-spacing:normal;color:#544f47}.buyer-rating div small{display:block;margin-top:3px}
+
+.hit-card{position:relative;display:flex;flex-direction:column;text-align:center;padding:clamp(7px,1vw,15px);border:1px solid transparent;border-radius:12px;background:white;transition:border-color .18s ease}
+.hit-card:is(:hover,:focus-within){border-color:#282724}
+.hit-link{display:block;color:inherit;text-decoration:none}
+.hit-card[data-item^="relax"] .product-photo img{transform:scaleX(-1)}
+.hit-card[data-item="boston7"] .product-photo img{transform:translateY(4%) scale(1.05)}
+.wish,.add-item,.list-close,.list-row button{font:inherit;cursor:pointer}
+.wish{background:transparent;color:#292724;border:0;display:inline-grid;place-items:center;width:44px;height:44px;padding:11px;flex-shrink:0}
+.wish svg{width:20px;height:20px}.wish[aria-pressed=true] svg{fill:currentColor}
+.hit-card>.wish{position:absolute;z-index:1;right:4px;top:4px;border-radius:50%;background:#fffffff2}
+.add-item{background:#242321;color:white;border:0;border-radius:5px;font-size:14px;min-height:44px;width:100%;margin-top:auto;transition:opacity .15s}
+.hit-link{padding-bottom:14px}
+@media(hover:hover) and (pointer:fine){.hit-card:not(:hover):not(:focus-within) .add-item{opacity:0;pointer-events:none}}
+.model-choice,.model-name{display:inline-flex;align-items:center}.model-choice .wish{width:35px;padding:7px}.model-choice .wish svg{width:16px}.model-name{gap:12px}
+.tools [data-open-list]{position:relative}.tools [data-open-list] i:not([hidden]){position:absolute;right:0;top:0;background:#292724;color:white;border-radius:20px;min-width:16px;height:16px;font:10px/16px Arial;text-align:center;text-shadow:none}
+#product-list{width:min(420px,calc(100% - 24px));max-height:80svh;padding:24px;border:0;border-radius:15px;color:#292724;background:white}
+#product-list::backdrop{background:#19171470}.list-heading,.list-row{display:flex;align-items:center;justify-content:space-between;gap:12px}.list-heading h2{margin:0;font-size:28px}.list-close,.list-row button{border:0;background:transparent;color:inherit;min-height:44px}.list-close{font-size:28px;width:44px}.list-row{padding:10px 0;border-bottom:1px solid #dedbd6}.list-row a{flex:1}.list-row button,.store-cart{font-size:14px;text-decoration:underline;text-underline-offset:3px}.store-cart:not([hidden]){display:inline-block;margin-top:18px}
+@media(max-width:420px){header .tools :is(button,a),header .menu-trigger{width:34px}.hit-card{padding:5px}.add-item{font-size:13px}.hit-card>.wish{width:36px;height:36px;padding:8px}}
 </style></head><body id="top">
-<header><div class="wrap"><a class="brand" href="#top"><i class="mark" aria-hidden="true"></i>Мебель Сибири</a><nav aria-label="Основное меню"><a href="#catalog">Каталог</a><a href="#collections">Коллекции</a><a href="#business">Для бизнеса</a><a href="#factory">О фабрике</a><a href="#contacts">Контакты</a></nav><a class="header-phone" href="tel:+79831330002">+7 (983) 133-00-02</a><div class="tools"><button id="find" aria-label="Поиск" title="Поиск" aria-controls="search" aria-expanded="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.8"/><path d="m16 16 5 5"/></svg></button><a aria-label="Личный кабинет" title="Личный кабинет" href="https://mebelsibiri.com/users"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="7" r="3.6"/><path d="M4.6 21v-2a7.4 7.4 0 0 1 14.8 0v2"/></svg></a><a aria-label="Корзина" title="Корзина" href="https://mebelsibiri.com/magazin/cart"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 4h3l2.4 12h11.3L21 7H6"/><circle cx="9" cy="20" r="1"/><circle cx="18" cy="20" r="1"/></svg></a></div><button type="button" class="menu-trigger" aria-label="Открыть меню" aria-haspopup="dialog" aria-controls="mobile-menu" aria-expanded="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M2 5h20M2 12h20M2 19h20"/></svg></button></div>
+<header><div class="wrap"><a class="brand" href="#top"><i class="mark" aria-hidden="true"></i>Мебель Сибири</a><nav aria-label="Основное меню"><a href="#catalog">Каталог</a><a href="#collections">Коллекции</a><a href="#business">Для бизнеса</a><a href="#factory">О фабрике</a><a href="#contacts">Контакты</a></nav><a class="header-phone" href="tel:+79831330002">+7 (983) 133-00-02</a><div class="tools"><button id="find" aria-label="Поиск" title="Поиск" aria-controls="search" aria-expanded="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.8"/><path d="m16 16 5 5"/></svg></button><button type="button" class="wish-header" data-open-list="wish" aria-label="Избранное"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.7 4.9a5.2 5.2 0 0 0-7.4 0L12 6.2l-1.3-1.3a5.2 5.2 0 1 0-7.4 7.4L12 21l8.7-8.7a5.2 5.2 0 0 0 0-7.4Z"/></svg><i hidden></i></button><a aria-label="Личный кабинет" title="Личный кабинет" href="https://mebelsibiri.com/users"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="7" r="3.6"/><path d="M4.6 21v-2a7.4 7.4 0 0 1 14.8 0v2"/></svg></a><a data-open-list="cart" aria-label="Корзина" title="Корзина" href="https://mebelsibiri.com/magazin/cart"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 4h3l2.4 12h11.3L21 7H6"/><circle cx="9" cy="20" r="1"/><circle cx="18" cy="20" r="1"/></svg><i hidden></i></a></div><button type="button" class="menu-trigger" aria-label="Открыть меню" aria-haspopup="dialog" aria-controls="mobile-menu" aria-expanded="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M2 5h20M2 12h20M2 19h20"/></svg></button></div>
 <form id="search" action="https://mebelsibiri.com/magazin/search" method="get" hidden><label for="query">Поиск по каталогу</label><input id="query" type="search" name="s[name]" placeholder="Название модели" required><button>Найти</button></form></header>
 <dialog class="mobile-menu" id="mobile-menu" aria-label="Меню сайта">
 <div class="menu-bar"><a class="brand" href="#top"><i class="mark" aria-hidden="true"></i>Мебель Сибири</a><button type="button" class="menu-close" aria-label="Закрыть меню" autofocus><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="m5 5 14 14M19 5 5 19"/></svg></button></div>
@@ -417,20 +435,20 @@ footer .footer-layout {display:grid;grid-template-columns:1.15fr 1.25fr .8fr .9f
 <a href="https://mebelsibiri.com/folder/mebel-dlya-obshchestvennyh-intererov"><img src="assets/mosaic-5.jpg" loading="lazy" alt=""><span>Общественные интерьеры</span></a>
 </div></section>
 <section id="boston7" class="model"><div class="wrap model-design">
-<div class="model-title"><div class="over">Дизайн фабрики</div><h2>Бостон 7</h2></div>
+<div class="model-title"><div class="over">Дизайн фабрики</div><div class="model-name"><h2>Бостон 7</h2><button type="button" class="wish" data-wish="boston7" aria-pressed="false" aria-label="В избранное — Кресло «Бостон 7»"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.7 4.9a5.2 5.2 0 0 0-7.4 0L12 6.2l-1.3-1.3a5.2 5.2 0 1 0-7.4 7.4L12 21l8.7-8.7a5.2 5.2 0 0 0 0-7.4Z"/></svg></button></div></div>
 <figure class="design-mat"><video class="design-film" loop muted playsinline preload="metadata" poster="assets/boston7-orbit.webp" aria-label="Кресло Бостон 7 целиком и фактура обивки крупным планом"><source src="assets/boston7-orbit.mp4" type="video/mp4"></video></figure>
 <div class="model-details"><p>У Бостон 7 спинка плавно переходит в подлокотники. Сбоку виден просвет над сиденьем, а со спины — непрерывная линия обивки. Эту форму разработали на фабрике «Мебель Сибири».</p><p>Кресло выпускается с фиксированным и поворотным основанием.</p><a class="action" href="tel:+79831330002">Уточнить цену и наличие</a> <a class="ozon-price" href="https://www.ozon.ru/seller/mebel-sibiri-3273031/" target="_blank" rel="noopener">Магазин фабрики на Ozon ↗</a><aside class="buyer-rating" aria-label="Отзывы покупателей на Ozon"><strong>5,0 <small>из 5</small></strong><div>Оценка покупателей на Ozon<small>102 отзыва в карточке бежевого кресла</small></div></aside></div>
 </div></section>
 <section id="hits" class="hits"><div class="section wrap"><h2>Хиты продаж</h2><div class="products">
-<a href="#boston7"><div class="product-photo"><img src="assets/beige.webp" alt="Бежевое кресло «Бостон 7» на чёрных ножках" loading="lazy"></div><h3>Кресло «Бостон 7»</h3><span>15 157 ₽</span><small class="market-variant">На Ozon · бежевое, 1 шт.</small></a>
-<a href="https://mebelsibiri.com/product/divan-relaks"><div class="product-photo"><img src="assets/relax-sofa.webp" alt="" loading="lazy"></div><h3>Диван «Релакс»</h3><span>53 900 ₽</span></a>
-<a href="https://mebelsibiri.com/magazin/product/kreslo-boston-1"><div class="product-photo"><img src="assets/boston-one.webp" alt="" loading="lazy"></div><h3>Кресло «Бостон 1»</h3><span>11 413 ₽</span></a>
-<a href="https://mebelsibiri.com/magazin/product/kreslo-relaks"><div class="product-photo"><img src="assets/relax-chair.webp" alt="" loading="lazy"></div><h3>Кресло «Релакс»</h3><span>42 900 ₽</span></a>
+<article class="hit-card" data-item="boston7"><button type="button" class="wish" data-wish="boston7" aria-pressed="false" aria-label="В избранное — Кресло «Бостон 7»"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.7 4.9a5.2 5.2 0 0 0-7.4 0L12 6.2l-1.3-1.3a5.2 5.2 0 1 0-7.4 7.4L12 21l8.7-8.7a5.2 5.2 0 0 0 0-7.4Z"/></svg></button><a class="hit-link" href="#boston7"><div class="product-photo"><img src="assets/beige.webp" alt="Бежевое кресло «Бостон 7» на чёрных ножках" loading="lazy"></div><h3>Кресло «Бостон 7»</h3><span>15 157 ₽</span><small class="market-variant">На Ozon · бежевое, 1 шт.</small></a><button type="button" class="add-item" data-add="boston7">Добавить в корзину</button></article>
+<article class="hit-card" data-item="relax-sofa"><button type="button" class="wish" data-wish="relax-sofa" aria-pressed="false" aria-label="В избранное — Диван «Релакс»"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.7 4.9a5.2 5.2 0 0 0-7.4 0L12 6.2l-1.3-1.3a5.2 5.2 0 1 0-7.4 7.4L12 21l8.7-8.7a5.2 5.2 0 0 0 0-7.4Z"/></svg></button><a class="hit-link" href="https://mebelsibiri.com/product/divan-relaks"><div class="product-photo"><img src="assets/relax-sofa.webp" alt="" loading="lazy"></div><h3>Диван «Релакс»</h3><span>53 900 ₽</span></a><button type="button" class="add-item" data-add="relax-sofa">Добавить в корзину</button></article>
+<article class="hit-card" data-item="boston1"><button type="button" class="wish" data-wish="boston1" aria-pressed="false" aria-label="В избранное — Кресло «Бостон 1»"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.7 4.9a5.2 5.2 0 0 0-7.4 0L12 6.2l-1.3-1.3a5.2 5.2 0 1 0-7.4 7.4L12 21l8.7-8.7a5.2 5.2 0 0 0 0-7.4Z"/></svg></button><a class="hit-link" href="https://mebelsibiri.com/magazin/product/kreslo-boston-1"><div class="product-photo"><img src="assets/boston-one.webp" alt="" loading="lazy"></div><h3>Кресло «Бостон 1»</h3><span>11 413 ₽</span></a><button type="button" class="add-item" data-add="boston1">Добавить в корзину</button></article>
+<article class="hit-card" data-item="relax-chair"><button type="button" class="wish" data-wish="relax-chair" aria-pressed="false" aria-label="В избранное — Кресло «Релакс»"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.7 4.9a5.2 5.2 0 0 0-7.4 0L12 6.2l-1.3-1.3a5.2 5.2 0 1 0-7.4 7.4L12 21l8.7-8.7a5.2 5.2 0 0 0 0-7.4Z"/></svg></button><a class="hit-link" href="https://mebelsibiri.com/magazin/product/kreslo-relaks"><div class="product-photo"><img src="assets/relax-chair.webp" alt="" loading="lazy"></div><h3>Кресло «Релакс»</h3><span>42 900 ₽</span></a><button type="button" class="add-item" data-add="relax-chair">Добавить в корзину</button></article>
 </div></div></section>
 <section id="collections" class="section collections"><div class="wrap"><div class="sectionhead"><h2>Коллекции фабрики</h2></div>
-<div class="cards"><article class="card"><a href="https://mebelsibiri.com/product/divan-relaks" aria-label="Посмотреть Диван из коллекции «Релакс»"><figure><img src="assets/relax-interior.webp" alt="Оливковые диван и кресло «Релакс» в гостиной" loading="lazy" width="1024" height="768"></figure></a><h3>Релакс</h3><div class="collection-models"><a href="https://mebelsibiri.com/product/divan-relaks">Диван</a><a href="https://mebelsibiri.com/magazin/product/kreslo-relaks">Кресло</a></div></article>
-<article class="card"><a href="#boston7" aria-label="Посмотреть Бостон 7 из коллекции «Бостон»"><figure><img src="assets/boston-poster.jpg" alt="Кресло «Бостон 7» возле обеденного стола" loading="lazy" width="1024" height="768"></figure></a><h3>Бостон</h3><div class="collection-models"><a href="#boston7">Бостон 7</a><a href="https://mebelsibiri.com/magazin/product/kreslo-boston-1">Бостон 1</a></div></article>
-<article class="card"><a href="https://mebelsibiri.com/magazin/product/kreslo-bono" aria-label="Посмотреть Боно из коллекции «Боно»"><figure><img src="assets/bono-interior.webp" alt="Кресло «Боно» со стёгаными боковинами у книжного стеллажа" loading="lazy" width="1024" height="768"></figure></a><h3>Боно</h3><div class="collection-models"><a href="https://mebelsibiri.com/magazin/product/kreslo-bono">Боно</a><a href="https://mebelsibiri.com/magazin/product/kreslo-bono-3">Боно 3</a></div></article></div></div></section>
+<div class="cards"><article class="card"><a href="https://mebelsibiri.com/product/divan-relaks" aria-label="Посмотреть Диван из коллекции «Релакс»"><figure><img src="assets/relax-interior.webp" alt="Оливковые диван и кресло «Релакс» в гостиной" loading="lazy" width="1024" height="768"></figure></a><h3>Релакс</h3><div class="collection-models"><span class="model-choice"><a href="https://mebelsibiri.com/product/divan-relaks">Диван</a><button type="button" class="wish" data-wish="relax-sofa" aria-pressed="false" aria-label="В избранное — Диван «Релакс»"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.7 4.9a5.2 5.2 0 0 0-7.4 0L12 6.2l-1.3-1.3a5.2 5.2 0 1 0-7.4 7.4L12 21l8.7-8.7a5.2 5.2 0 0 0 0-7.4Z"/></svg></button></span><span class="model-choice"><a href="https://mebelsibiri.com/magazin/product/kreslo-relaks">Кресло</a><button type="button" class="wish" data-wish="relax-chair" aria-pressed="false" aria-label="В избранное — Кресло «Релакс»"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.7 4.9a5.2 5.2 0 0 0-7.4 0L12 6.2l-1.3-1.3a5.2 5.2 0 1 0-7.4 7.4L12 21l8.7-8.7a5.2 5.2 0 0 0 0-7.4Z"/></svg></button></span></div></article>
+<article class="card"><a href="#boston7" aria-label="Посмотреть Бостон 7 из коллекции «Бостон»"><figure><img src="assets/boston-poster.jpg" alt="Кресло «Бостон 7» возле обеденного стола" loading="lazy" width="1024" height="768"></figure></a><h3>Бостон</h3><div class="collection-models"><span class="model-choice"><a href="#boston7">Бостон 7</a><button type="button" class="wish" data-wish="boston7" aria-pressed="false" aria-label="В избранное — Кресло «Бостон 7»"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.7 4.9a5.2 5.2 0 0 0-7.4 0L12 6.2l-1.3-1.3a5.2 5.2 0 1 0-7.4 7.4L12 21l8.7-8.7a5.2 5.2 0 0 0 0-7.4Z"/></svg></button></span><span class="model-choice"><a href="https://mebelsibiri.com/magazin/product/kreslo-boston-1">Бостон 1</a><button type="button" class="wish" data-wish="boston1" aria-pressed="false" aria-label="В избранное — Кресло «Бостон 1»"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.7 4.9a5.2 5.2 0 0 0-7.4 0L12 6.2l-1.3-1.3a5.2 5.2 0 1 0-7.4 7.4L12 21l8.7-8.7a5.2 5.2 0 0 0 0-7.4Z"/></svg></button></span></div></article>
+<article class="card"><a href="https://mebelsibiri.com/magazin/product/kreslo-bono" aria-label="Посмотреть Боно из коллекции «Боно»"><figure><img src="assets/bono-interior.webp" alt="Кресло «Боно» со стёгаными боковинами у книжного стеллажа" loading="lazy" width="1024" height="768"></figure></a><h3>Боно</h3><div class="collection-models"><span class="model-choice"><a href="https://mebelsibiri.com/magazin/product/kreslo-bono">Боно</a><button type="button" class="wish" data-wish="bono" aria-pressed="false" aria-label="В избранное — Кресло «Боно»"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.7 4.9a5.2 5.2 0 0 0-7.4 0L12 6.2l-1.3-1.3a5.2 5.2 0 1 0-7.4 7.4L12 21l8.7-8.7a5.2 5.2 0 0 0 0-7.4Z"/></svg></button></span><span class="model-choice"><a href="https://mebelsibiri.com/magazin/product/kreslo-bono-3">Боно 3</a><button type="button" class="wish" data-wish="bono3" aria-pressed="false" aria-label="В избранное — Кресло «Боно 3»"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.7 4.9a5.2 5.2 0 0 0-7.4 0L12 6.2l-1.3-1.3a5.2 5.2 0 1 0-7.4 7.4L12 21l8.7-8.7a5.2 5.2 0 0 0 0-7.4Z"/></svg></button></span></div></article></div></div></section>
 <section id="business" class="projects section"><div class="wrap"><div class="sectionhead"><div><span class="eyebrow">Индивидуальные проекты</span><h2>Мебель для бизнеса</h2></div><a class="action" href="tel:+79831330002">Обсудить проект</a></div><div class="cases">
 <a href="https://mebelsibiri.com/mebel-dlya-obshchestvennyh-intererov/album/nemeckij-pivnoj-restoran-spaten-haus-g-samara"><img loading="lazy" src="assets/spaten.webp" alt="Кресла и диваны в зале ресторана"><small>Аэропорт Самары</small><h3>Spaten-Haus</h3><p>Диваны, столы и деревянная отделка зала.</p></a>
 <a href="https://mebelsibiri.com/mebel-dlya-obshchestvennyh-intererov/album/chajhona-kuragadivan-g-novosibirsk-trc-aura"><img loading="lazy" src="assets/kuraga.webp" alt="Стёганые диваны и деревянные детали интерьера чайхоны"><small>Новосибирск, ТРЦ «Аура»</small><h3>Курагадиван</h3><p>Мягкая мебель и столярные изделия для чайхоны.</p></a></div>
@@ -454,6 +472,7 @@ footer .footer-layout {display:grid;grid-template-columns:1.15fr 1.25fr .8fr .9f
 <nav aria-label="Мебель"><h2>Мебель</h2><a href="#catalog">Каталог</a><a href="#hits">Хиты продаж</a><a href="#collections">Коллекции</a><a href="#boston7">Бостон 7</a></nav>
 <nav aria-label="О компании"><h2>О компании</h2><a href="#factory">О фабрике</a><a href="#business">Мебель для бизнеса</a></nav>
 </div></footer>
+<dialog id="product-list" aria-labelledby="list-title"><div class="list-heading"><h2 id="list-title"></h2><button type="button" class="list-close" aria-label="Закрыть">×</button></div><div class="list-rows"></div><a class="store-cart" href="https://mebelsibiri.com/magazin/cart">Корзина интернет-магазина ↗</a></dialog>
 <aside class="quick-contact" aria-label="Связь с фабрикой">
   <button type="button" class="contact-toggle" aria-label="Способы связи" aria-controls="contact-choices" aria-expanded="false">
     <span class="contact-cycle" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 3h3l2 5-2 2c1 3 3 5 6 6l2-2 5 2v3c0 1.2-1 2-2.2 2C10 20.8 3.2 14 3 5.2 3 4 3.8 3 5 3Z"/></svg><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.8" r="1" fill="currentColor" stroke="none"/></svg><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2.5" y="5" width="19" height="14" rx="2.5"/><path d="m3.5 6 8.5 7 8.5-7"/></svg></span>
@@ -642,4 +661,116 @@ if ('IntersectionObserver' in window && !reducedMotion.matches) {
   }, {threshold:.1});
   document.querySelectorAll('.catalog h2,.hits h2,.sectionhead,.model-title,.factory-title').forEach(el => reveals.observe(el));
 }
+const models = [
+  {
+    "id": "boston7",
+    "title": "Кресло «Бостон 7»",
+    "url": "#boston7"
+  },
+  {
+    "id": "relax-sofa",
+    "title": "Диван «Релакс»",
+    "url": "https://mebelsibiri.com/product/divan-relaks"
+  },
+  {
+    "id": "boston1",
+    "title": "Кресло «Бостон 1»",
+    "url": "https://mebelsibiri.com/magazin/product/kreslo-boston-1"
+  },
+  {
+    "id": "relax-chair",
+    "title": "Кресло «Релакс»",
+    "url": "https://mebelsibiri.com/magazin/product/kreslo-relaks"
+  },
+  {
+    "id": "bono",
+    "title": "Кресло «Боно»",
+    "url": "https://mebelsibiri.com/magazin/product/kreslo-bono"
+  },
+  {
+    "id": "bono3",
+    "title": "Кресло «Боно 3»",
+    "url": "https://mebelsibiri.com/magazin/product/kreslo-bono-3"
+  }
+];
+const productList = document.querySelector('#product-list');
+const selectionKey = 'mebel-sibiri-picks-v1';
+function readSelection() {
+  let saved;
+  try { saved = JSON.parse(localStorage.getItem(selectionKey)); } catch {}
+  const clean = key => models.map(model => model.id).filter(id => Array.isArray(saved?.[key]) && saved[key].includes(id));
+  return {wish: clean('wish'), cart: clean('cart')};
+}
+let picks = readSelection();
+let activeList = 'wish';
+function renderSelection() {
+  for (const button of document.querySelectorAll('[data-wish]')) {
+    const id = button.dataset.wish;
+    const selected = picks.wish.includes(id);
+    button.setAttribute('aria-pressed',String(selected));
+    button.setAttribute('aria-label',(selected ? 'Убрать из избранного — ' : 'В избранное — ') + models.find(model => model.id === id).title);
+  }
+  for (const button of document.querySelectorAll('[data-add]')) {
+    button.textContent = picks.cart.includes(button.dataset.add) ? 'В корзине' : 'Добавить в корзину';
+  }
+  for (const headerButton of document.querySelectorAll('[data-open-list]')) {
+    const count = picks[headerButton.dataset.openList].length;
+    const badge = headerButton.querySelector('i');
+    badge.textContent = count;
+    badge.hidden = count === 0;
+  }
+  const cart = activeList === 'cart';
+  productList.querySelector('h2').textContent = cart ? 'Корзина' : 'Избранное';
+  productList.querySelector('.store-cart').hidden = !cart;
+  const rows = productList.querySelector('.list-rows');
+  rows.replaceChildren();
+  for (const id of picks[activeList]) {
+    const model = models.find(model => model.id === id);
+    const row = document.createElement('div');
+    row.className = 'list-row';
+    const link = document.createElement('a');
+    link.href = model.url;
+    link.textContent = model.title;
+    link.addEventListener('click', () => productList.close());
+    const remove = document.createElement('button');
+    remove.type = 'button';
+    remove.textContent = 'Убрать';
+    remove.setAttribute('aria-label','Убрать — ' + model.title);
+    remove.addEventListener('click', () => {
+      changeSelection(activeList,id);
+      (rows.querySelector('button') || productList.querySelector('.list-close')).focus();
+    });
+    row.append(link,remove);
+    rows.append(row);
+  }
+  if (!rows.children.length) {
+    const empty = document.createElement('p');
+    empty.textContent = cart ? 'Корзина пока пуста.' : 'Здесь появятся модели, отмеченные сердечком.';
+    rows.append(empty);
+  }
+}
+function changeSelection(key,id) {
+  picks[key] = picks[key].includes(id) ? picks[key].filter(value => value !== id) : [...picks[key],id];
+  try { localStorage.setItem(selectionKey,JSON.stringify(picks)); } catch {}
+  renderSelection();
+}
+function showList(key) {
+  activeList = key;
+  renderSelection();
+  productList.showModal();
+}
+document.addEventListener('click',event => {
+  const button = event.target.closest('[data-wish],[data-add],[data-open-list]');
+  if (!button) return;
+  event.preventDefault();
+  if (button.dataset.wish) changeSelection('wish',button.dataset.wish);
+  else if (button.dataset.openList) showList(button.dataset.openList);
+  else if (picks.cart.includes(button.dataset.add)) showList('cart');
+  else changeSelection('cart',button.dataset.add);
+});
+productList.querySelector('.list-close').addEventListener('click', () => productList.close());
+window.addEventListener('storage',event => {
+  if (event.key === selectionKey || event.key === null) { picks = readSelection(); renderSelection(); }
+});
+renderSelection();
 </script></html>
