@@ -359,10 +359,7 @@ html:has(.mobile-menu[open]) { overflow:hidden }
 .showcase .home h1 {margin-bottom:24px}
 @media(min-width:701px){.showcase .copy {margin-left:max(5%,calc((100% - 1440px)/2))}}
 .product-photo {aspect-ratio:4/3;overflow:hidden;background:white}
-.products img {height:100%;transform:translate(var(--shift-x,0),var(--shift-y,0)) scale(var(--scale,1))}
-.products a:nth-child(2) {--shift-x:-4.3%;--shift-y:-3%}
-.products a:nth-child(3) {--scale:.91;--shift-y:-.3%}
-.products a:nth-child(4) {--shift-x:-4.5%}
+.products img {height:100%;object-fit:contain}
 .products h3 {margin-top:var(--caption-gap)}
 .products .product-link {font-weight:400;text-decoration:underline;text-underline-offset:4px}
 footer {padding:var(--section-space) 0}
@@ -388,6 +385,12 @@ footer .footer-layout {display:grid;grid-template-columns:1.15fr 1.25fr .8fr .9f
  .action:hover {transform:translateY(-2px);box-shadow:0 4px 12px #30241b16}
  .card img {transition:transform .45s ease}
 }
+.collection-models {display:flex;align-items:center;gap:8px 18px;flex-wrap:wrap;margin-top:6px}
+.collection-models a {display:inline-flex;align-items:center;min-height:36px;font-size:15px;color:#51483e;text-decoration:underline;text-decoration-color:#ada397;text-underline-offset:5px}
+.collection-models a:hover {color:#352c25;text-decoration-color:currentColor}
+.collections .card figure img {object-fit:cover;height:100%}
+.collections .card > a {display:block}
+@media (max-width:700px){.collection-models a {min-height:44px}}
 </style></head><body id="top">
 <header><div class="wrap"><a class="brand" href="#top"><i class="mark" aria-hidden="true"></i>Мебель Сибири</a><nav aria-label="Основное меню"><a href="#catalog">Каталог</a><a href="#collections">Коллекции</a><a href="#business">Для бизнеса</a><a href="#factory">О фабрике</a><a href="#contacts">Контакты</a></nav><a class="header-phone" href="tel:+79831330002">+7 (983) 133-00-02</a><div class="tools"><button id="find" aria-label="Поиск" title="Поиск" aria-controls="search" aria-expanded="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.8"/><path d="m16 16 5 5"/></svg></button><a aria-label="Личный кабинет" title="Личный кабинет" href="https://mebelsibiri.com/users"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="7" r="3.6"/><path d="M4.6 21v-2a7.4 7.4 0 0 1 14.8 0v2"/></svg></a><a aria-label="Корзина" title="Корзина" href="https://mebelsibiri.com/magazin/cart"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 4h3l2.4 12h11.3L21 7H6"/><circle cx="9" cy="20" r="1"/><circle cx="18" cy="20" r="1"/></svg></a></div><button type="button" class="menu-trigger" aria-label="Открыть меню" aria-haspopup="dialog" aria-controls="mobile-menu" aria-expanded="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M2 5h20M2 12h20M2 19h20"/></svg></button></div>
 <form id="search" action="https://mebelsibiri.com/magazin/search" method="get" hidden><label for="query">Поиск по каталогу</label><input id="query" type="search" name="s[name]" placeholder="Название модели" required><button>Найти</button></form></header>
@@ -416,15 +419,15 @@ footer .footer-layout {display:grid;grid-template-columns:1.15fr 1.25fr .8fr .9f
 <div class="model-details"><p>У Бостон 7 спинка плавно переходит в подлокотники. Сбоку виден просвет над сиденьем, а со спины — непрерывная линия обивки. Эту форму разработали на фабрике «Мебель Сибири».</p><p>Кресло выпускается с фиксированным и поворотным основанием.</p><a class="action" href="tel:+79831330002">Уточнить цену и наличие</a></div>
 </div></section>
 <section id="hits" class="hits"><div class="section wrap"><h2>Хиты продаж</h2><div class="products">
-<a href="#boston7"><div class="product-photo"><img src="assets/boston7-studio.webp" alt="Поворотное кресло Бостон 7 в розовой обивке" loading="lazy"></div><h3>Кресло Бостон 7</h3><span class="product-link">Подробнее о модели</span></a>
-<a href="https://mebelsibiri.com/product/divan-relaks"><div class="product-photo"><img src="assets/products-0.jpg" alt="" loading="lazy"></div><h3>Диван «Релакс»</h3><span>53 900 ₽</span></a>
-<a href="https://mebelsibiri.com/magazin/product/kreslo-boston-1"><div class="product-photo"><img src="assets/solo.jpg" alt="" loading="lazy"></div><h3>Кресло «Бостон 1»</h3><span>11 413 ₽</span></a>
-<a href="https://mebelsibiri.com/magazin/product/kreslo-relaks"><div class="product-photo"><img src="assets/products-2.jpg" alt="" loading="lazy"></div><h3>Кресло «Релакс»</h3><span>42 900 ₽</span></a>
+<a href="#boston7"><div class="product-photo"><img src="assets/boston7-studio.webp" alt="Поворотное кресло Бостон 7 в розовой обивке" loading="lazy"></div><h3>Кресло «Бостон 7»</h3><span class="product-link">Подробнее о модели</span></a>
+<a href="https://mebelsibiri.com/product/divan-relaks"><div class="product-photo"><img src="assets/relax-sofa.webp" alt="" loading="lazy"></div><h3>Диван «Релакс»</h3><span>53 900 ₽</span></a>
+<a href="https://mebelsibiri.com/magazin/product/kreslo-boston-1"><div class="product-photo"><img src="assets/boston-one.webp" alt="" loading="lazy"></div><h3>Кресло «Бостон 1»</h3><span>11 413 ₽</span></a>
+<a href="https://mebelsibiri.com/magazin/product/kreslo-relaks"><div class="product-photo"><img src="assets/relax-chair.webp" alt="" loading="lazy"></div><h3>Кресло «Релакс»</h3><span>42 900 ₽</span></a>
 </div></div></section>
 <section id="collections" class="section collections"><div class="wrap"><div class="sectionhead"><h2>Коллекции фабрики</h2></div>
-<div class="cards"><a class="card" href="https://mebelsibiri.com/product/divan-relaks"><figure><img src="relax.webp" alt="Диван и кресло «Релакс» в интерьере" loading="lazy"></figure><h3>Релакс</h3><small>Диваны и кресла</small></a>
-<a class="card" href="https://mebelsibiri.com/folder/kresla-i-stulya"><figure><img src="assets/boston-poster.jpg" alt="Кресло «Бостон 7» у обеденного стола" loading="lazy"></figure><h3>Бостон</h3><small>Коллекция кресел</small></a>
-<a class="card" href="https://mebelsibiri.com/folder/kresla"><figure><img src="assets/rooms-1.jpg" alt="Кресло «Боно» на деревянных ножках" loading="lazy"></figure><h3>Боно</h3><small>Кресла</small></a></div></div></section>
+<div class="cards"><article class="card"><a href="https://mebelsibiri.com/product/divan-relaks" aria-label="Посмотреть Диван из коллекции «Релакс»"><figure><img src="assets/relax-interior.webp" alt="Оливковые диван и кресло «Релакс» в гостиной" loading="lazy" width="1024" height="768"></figure></a><h3>Релакс</h3><div class="collection-models"><a href="https://mebelsibiri.com/product/divan-relaks">Диван</a><a href="https://mebelsibiri.com/magazin/product/kreslo-relaks">Кресло</a></div></article>
+<article class="card"><a href="#boston7" aria-label="Посмотреть Бостон 7 из коллекции «Бостон»"><figure><img src="assets/boston-poster.jpg" alt="Кресло «Бостон 7» возле обеденного стола" loading="lazy" width="1024" height="768"></figure></a><h3>Бостон</h3><div class="collection-models"><a href="#boston7">Бостон 7</a><a href="https://mebelsibiri.com/magazin/product/kreslo-boston-1">Бостон 1</a></div></article>
+<article class="card"><a href="https://mebelsibiri.com/magazin/product/kreslo-bono" aria-label="Посмотреть Боно из коллекции «Боно»"><figure><img src="assets/bono-interior.webp" alt="Кресло «Боно» со стёгаными боковинами у книжного стеллажа" loading="lazy" width="1024" height="768"></figure></a><h3>Боно</h3><div class="collection-models"><a href="https://mebelsibiri.com/magazin/product/kreslo-bono">Боно</a><a href="https://mebelsibiri.com/magazin/product/kreslo-bono-3">Боно 3</a></div></article></div></div></section>
 <section id="business" class="projects section"><div class="wrap"><div class="sectionhead"><div><span class="eyebrow">Индивидуальные проекты</span><h2>Мебель для бизнеса</h2></div><a class="action" href="tel:+79831330002">Обсудить проект</a></div><div class="cases">
 <a href="https://mebelsibiri.com/mebel-dlya-obshchestvennyh-intererov/album/nemeckij-pivnoj-restoran-spaten-haus-g-samara"><img loading="lazy" src="https://mebelsibiri.com/thumb/2/9BI3g-40Z1mb3e189GCS2Q/800r600/d/8.jpg" alt="Кресла и диваны в зале ресторана"><small>Аэропорт Самары</small><h3>Spaten-Haus</h3><p>Диваны, столы и деревянная отделка зала.</p></a>
 <a href="https://mebelsibiri.com/mebel-dlya-obshchestvennyh-intererov/album/chajhona-kuragadivan-g-novosibirsk-trc-aura"><img loading="lazy" src="https://mebelsibiri.com/thumb/2/Wsh2HWjqpWm3EIfnGnPCXA/800r600/d/12_207.jpg" alt="Стёганые диваны и деревянные детали интерьера чайхоны"><small>Новосибирск, ТРЦ «Аура»</small><h3>Курагадиван</h3><p>Мягкая мебель и столярные изделия для чайхоны.</p></a></div>
