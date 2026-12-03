@@ -529,6 +529,16 @@ header .brand{filter:drop-shadow(0 1px 2px var(--outline))}
 .factory-study{position:absolute;inset:4% 5%;width:90%;height:92%;object-fit:contain;mix-blend-mode:multiply;filter:invert(1) brightness(4) invert(1);opacity:var(--study-opacity,1);transform:translateY(var(--study-y,0px));mask-image:linear-gradient(155deg,black var(--ink-edge,115%),transparent calc(var(--ink-edge,115%) + 29%))}
 @media(max-width:850px){.factory-title{--sheet:clamp(119px,27vw,163px)}}
 @media(max-width:380px){.factory-title{--sheet:99px}}
+
+.case-frame{display:block;overflow:hidden;border-radius:var(--photo-radius);margin-bottom:var(--caption-gap)}
+.cases .case-frame img{border-radius:0;margin:0}
+@media(prefers-reduced-motion:no-preference){
+ .factory-study{transition:opacity .15s ease-out,transform .15s ease-out}
+ .case-frame img{animation:project-camera 19s ease-in-out infinite alternate;animation-play-state:paused}
+ .cases a:nth-child(2) .case-frame img{animation-duration:23s;animation-direction:alternate-reverse;transform-origin:65% 45%}
+ .case-frame.in-view img{animation-play-state:running}
+ @keyframes project-camera{from{transform:translateX(-.45%) scale(1.015)}to{transform:translateX(.8%) scale(1.075)}}
+}
 </style></head><body id="top">
 <header><div class="wrap"><a class="brand" href="#top" aria-label="Мебель Сибири — на главную"><span class="brand-sign" aria-hidden="true"></span></a><nav aria-label="Основное меню"><a href="#catalog">Каталог</a><a href="#collections">Коллекции</a><a href="#business">Для бизнеса</a><a href="#factory">О фабрике</a><a href="#contacts">Контакты</a></nav><a class="header-phone" href="tel:+79831330002">+7 (983) 133-00-02</a><div class="tools"><button id="find" aria-label="Поиск" title="Поиск" aria-controls="search" aria-expanded="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.8"/><path d="m16 16 5 5"/></svg></button><button type="button" class="wish-header" data-open-list="wish" aria-label="Избранное"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.7 4.9a5.2 5.2 0 0 0-7.4 0L12 6.2l-1.3-1.3a5.2 5.2 0 1 0-7.4 7.4L12 21l8.7-8.7a5.2 5.2 0 0 0 0-7.4Z"/></svg><i hidden></i></button><a aria-label="Личный кабинет" title="Личный кабинет" href="https://mebelsibiri.com/users"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="7" r="3.6"/><path d="M4.6 21v-2a7.4 7.4 0 0 1 14.8 0v2"/></svg></a><a data-open-list="cart" aria-label="Корзина" title="Корзина" href="https://mebelsibiri.com/magazin/cart"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 4h3l2.4 12h11.3L21 7H6"/><circle cx="9" cy="20" r="1"/><circle cx="18" cy="20" r="1"/></svg><i hidden></i></a></div><button type="button" class="menu-trigger" aria-label="Открыть меню" aria-haspopup="dialog" aria-controls="mobile-menu" aria-expanded="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M2 5h20M2 12h20M2 19h20"/></svg></button></div>
 <form id="search" action="https://mebelsibiri.com/magazin/search" method="get" hidden><label for="query">Поиск по каталогу</label><input id="query" type="search" name="s[name]" placeholder="Название модели" required><button>Найти</button></form></header>
@@ -567,8 +577,8 @@ header .brand{filter:drop-shadow(0 1px 2px var(--outline))}
 <article class="card"><a href="#boston7" aria-label="Посмотреть Бостон 7 из коллекции «Бостон»"><figure><img src="assets/boston-poster.jpg" alt="Кресло «Бостон 7» возле обеденного стола" loading="lazy" width="1024" height="768"></figure></a><h3>Бостон</h3><div class="collection-models"><a href="#boston7">Бостон 7</a><a href="https://mebelsibiri.com/magazin/product/kreslo-boston-1">Бостон 1</a></div></article>
 <article class="card"><a href="https://mebelsibiri.com/magazin/product/kreslo-bono" aria-label="Посмотреть Боно из коллекции «Боно»"><figure><img src="assets/bono-interior.webp" alt="Кресло «Боно» со стёгаными боковинами у книжного стеллажа" loading="lazy" width="1024" height="768"></figure></a><h3>Боно</h3><div class="collection-models"><a href="https://mebelsibiri.com/magazin/product/kreslo-bono">Боно</a><a href="https://mebelsibiri.com/magazin/product/kreslo-bono-3">Боно 3</a></div></article></div></div></section>
 <section id="business" class="projects section"><div class="wrap"><div class="sectionhead"><div><span class="eyebrow">Индивидуальные проекты</span><h2>Мебель для бизнеса</h2></div><a class="action" href="tel:+79831330002">Обсудить проект</a></div><div class="cases">
-<a href="https://mebelsibiri.com/mebel-dlya-obshchestvennyh-intererov/album/nemeckij-pivnoj-restoran-spaten-haus-g-samara"><img loading="lazy" src="assets/spaten.webp" alt="Кресла и диваны в зале ресторана"><small>Аэропорт Самары</small><h3>Spaten-Haus</h3><p>Диваны, столы и деревянная отделка зала.</p></a>
-<a href="https://mebelsibiri.com/mebel-dlya-obshchestvennyh-intererov/album/chajhona-kuragadivan-g-novosibirsk-trc-aura"><img loading="lazy" src="assets/kuraga.webp" alt="Стёганые диваны и деревянные детали интерьера чайхоны"><small>Новосибирск, ТРЦ «Аура»</small><h3>Курагадиван</h3><p>Мягкая мебель и столярные изделия для чайхоны.</p></a></div>
+<a href="https://mebelsibiri.com/mebel-dlya-obshchestvennyh-intererov/album/nemeckij-pivnoj-restoran-spaten-haus-g-samara"><span class="case-frame"><img loading="lazy" src="assets/spaten.webp" alt="Кресла и диваны в зале ресторана"></span><small>Аэропорт Самары</small><h3>Spaten-Haus</h3><p>Диваны, столы и деревянная отделка зала.</p></a>
+<a href="https://mebelsibiri.com/mebel-dlya-obshchestvennyh-intererov/album/chajhona-kuragadivan-g-novosibirsk-trc-aura"><span class="case-frame"><img loading="lazy" src="assets/kuraga.webp" alt="Стёганые диваны и деревянные детали интерьера чайхоны"></span><small>Новосибирск, ТРЦ «Аура»</small><h3>Курагадиван</h3><p>Мягкая мебель и столярные изделия для чайхоны.</p></a></div>
 <nav class="more-projects" aria-label="Другие проекты для бизнеса"><span>Другие проекты для бизнеса</span><div class="project-links"><a href="https://www.instagram.com/mebelsibiri/reel/De4wYVKoh9E/">«Аэрогриль» в Толмачёво</a><a href="https://www.instagram.com/mebelsibiri/reel/CjIWSFcrbuA/">Офис «Русский Ювелир»</a><a class="under" href="https://mebelsibiri.com/portfolio">Все проекты</a></div></nav></div></section>
 <section class="factory" id="factory" aria-labelledby="factory-title">
   <div class="wrap factory-layout">
@@ -797,13 +807,14 @@ if ('IntersectionObserver' in window && !reducedMotion.matches) {
   });
 }
 const factoryLayout = document.querySelector('.factory-layout');
-const factoryHeading = factoryLayout.querySelector('.factory-title');
+const studyPaper = factoryLayout.querySelector('.study-paper');
 let studyFrame = 0;
 function updateStudy() {
   studyFrame = 0;
   const viewport = window.innerHeight;
-  const distance = viewport * .91 - factoryHeading.getBoundingClientRect().top;
-  const progress = reducedMotion.matches ? 1 : Math.max(0, Math.min(1, distance / (viewport * .52)));
+  const bounds = studyPaper.getBoundingClientRect();
+  const progress = reducedMotion.matches ? 1 :
+    Math.max(0, Math.min(1, (viewport - bounds.top) / (viewport + bounds.height)));
   factoryLayout.style.setProperty('--study-opacity', (.19 + .81 * progress).toFixed(3));
   factoryLayout.style.setProperty('--ink-edge', (12 + progress * 96).toFixed(1) + '%');
   factoryLayout.style.setProperty('--study-y', ((1 - progress) * 38).toFixed(2) + 'px');
@@ -818,6 +829,12 @@ window.addEventListener('resize', scheduleStudy);
 window.addEventListener('pageshow', scheduleStudy);
 reducedMotion.addEventListener('change', scheduleStudy);
 updateStudy();
+if ('IntersectionObserver' in window) {
+  const projectCamera = new IntersectionObserver(entries => {
+    for (const entry of entries) entry.target.classList.toggle('in-view', entry.isIntersecting);
+  });
+  document.querySelectorAll('.case-frame').forEach(frame => projectCamera.observe(frame));
+}
 const models = [
   {
     "id": "boston7",
