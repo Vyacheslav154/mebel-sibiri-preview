@@ -563,7 +563,7 @@ header .brand{filter:drop-shadow(0 1px 2px var(--outline))}
 }
 
 .section h2,.factory-title h2{font-size:clamp(32px,3.55vw,58px)}
-#catalog{scroll-margin-top:var(--menu-offset,0px);box-sizing:border-box;width:min(96%,1800px);padding-block:clamp(16px,3.4svh,34px);min-height:calc(100svh - var(--header-height,64px));display:grid;align-content:center}
+#catalog{scroll-margin-top:var(--menu-offset,0px);box-sizing:border-box;width:min(96%,1800px)}
 .catalog .mosaic{margin-top:clamp(14px,2.4svh,26px)}
 .catalog .mosaic a{aspect-ratio:auto;max-height:none;height:min(75svh,calc(100svh - var(--header-height,64px) - clamp(32px,6.8svh,68px) - clamp(14px,2.4svh,26px) - clamp(37px,4.1vw,67px)))}
 @media(max-width:700px){
@@ -871,16 +871,14 @@ function alignMenuSections() {
   const available = window.innerHeight - headerHeight;
   const scrollPadding = parseFloat(getComputedStyle(document.documentElement).scrollPaddingTop) || 0;
   for (const section of menuSections) {
-    if (section === catalog) {
-      section.style.setProperty('--menu-offset', (headerHeight - scrollPadding) + 'px');
-      continue;
-    }
     const content = section.firstElementChild;
     const sketchOverhang = section.id === 'factory' ? 30 : 0;
     const contentHeight = content.offsetHeight + sketchOverhang;
     const innerGap = Math.max(12,(available - contentHeight) / 2);
     const topPadding = parseFloat(getComputedStyle(section).paddingTop);
-    section.style.setProperty('--menu-offset', (headerHeight + innerGap + sketchOverhang - topPadding - scrollPadding) + 'px');
+    const shift = innerGap + sketchOverhang - topPadding;
+    const offset = section === catalog ? Math.min(0, shift) : shift;
+    section.style.setProperty('--menu-offset', (headerHeight + offset - scrollPadding) + 'px');
     if (section.id === 'contacts') section.style.setProperty('--contact-space', innerGap + 'px');
   }
 }
