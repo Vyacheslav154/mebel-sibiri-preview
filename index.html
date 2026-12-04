@@ -565,7 +565,10 @@ header .brand{filter:drop-shadow(0 1px 2px var(--outline))}
 .section h2,.factory-title h2{font-size:clamp(32px,3.55vw,58px)}
 #catalog{scroll-margin-top:var(--menu-offset,0px);box-sizing:border-box;width:min(96%,1800px)}
 .catalog .mosaic{margin-top:clamp(14px,2.4svh,26px)}
-.catalog .mosaic a{aspect-ratio:auto;max-height:none;height:min(75svh,calc(100svh - var(--header-height,64px) - clamp(32px,6.8svh,68px) - clamp(14px,2.4svh,26px) - clamp(37px,4.1vw,67px)))}
+@media(min-width:701px){
+ .catalog-content{width:100%;max-width:calc((100svh - var(--header-height,64px) - 110px) * 3);margin-inline:auto}
+ .catalog .mosaic a{aspect-ratio:1;height:auto;max-height:none;min-width:0}
+}
 @media(max-width:700px){
  #catalog{width:calc(100% - 24px)}
  .catalog .mosaic a{height:clamp(90px,calc((100svh - var(--header-height,60px) - 16px - clamp(32px,6.8svh,68px) - clamp(14px,2.4svh,26px) - 38px)/3),32svh)}
