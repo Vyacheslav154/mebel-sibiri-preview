@@ -588,9 +588,9 @@ header .brand{filter:drop-shadow(0 1px 2px var(--outline))}
 <button type="button" class="carousel-control carousel-arrow carousel-next" aria-label="Следующий баннер"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 4 8 8-8 8"/></svg></button>
 <button type="button" class="carousel-control playback" aria-label="Приостановить показ баннеров"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5v14 M15 5v14"/></svg></button></section>
 <section class="section wrap catalog" id="catalog"><div class="catalog-content"><h2>Каталог</h2><div class="mosaic">
-<a href="https://mebelsibiri.com/folder/divany"><video autoplay muted loop playsinline preload="metadata" poster="assets/boston-4-poster.jpg" src="assets/boston-4-sofa.mp4" aria-hidden="true"></video><span>Диваны</span></a>
+<a href="https://mebelsibiri.com/folder/divany"><video muted playsinline preload="metadata" poster="assets/boston-4-poster.jpg" src="assets/boston-4-sofa.mp4" aria-hidden="true"></video><span>Диваны</span></a>
 <a href="https://mebelsibiri.com/folder/krovati"><img src="assets/mosaic-2.jpg" loading="lazy" alt=""><span>Кровати</span></a>
-<a href="https://mebelsibiri.com/folder/kresla-i-stulya"><img src="assets/mosaic-1.jpg" loading="lazy" alt=""><span>Кресла и стулья</span></a>
+<a href="https://mebelsibiri.com/folder/kresla-i-stulya"><video muted playsinline preload="metadata" poster="assets/bar-stool-poster.jpg" src="assets/bar-stool.mp4" aria-hidden="true"></video><span>Кресла и стулья</span></a>
 </div></div></section>
 <section id="boston7" class="model"><div class="wrap model-design">
 <div class="model-title"><div class="model-kicker"><span class="hit-label">ХИТ</span><span class="over">Дизайн фабрики</span></div><div class="model-name"><h2>Бостон 7</h2><button type="button" class="wish" data-wish="boston7" aria-pressed="false" aria-label="В избранное — Кресло «Бостон 7»"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.7 4.9a5.2 5.2 0 0 0-7.4 0L12 6.2l-1.3-1.3a5.2 5.2 0 1 0-7.4 7.4L12 21l8.7-8.7a5.2 5.2 0 0 0 0-7.4Z"/></svg></button></div></div>
@@ -710,6 +710,36 @@ matchMedia('(max-width:1020px)').addEventListener('change', event => {
 const showcase = document.querySelector('.showcase');
 const slides = Array.from(showcase.querySelectorAll('.slide'));
 const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
+
+const catalogFilms = Array.from(document.querySelectorAll('.mosaic video')).reverse();
+let catalogIndex = 0;
+let catalogVisible = false;
+
+function syncCatalogPlayback() {
+  const film = catalogFilms[catalogIndex];
+  if (!catalogVisible || document.hidden || reducedMotion.matches) {
+    film.pause();
+    return;
+  }
+  film.play().catch(() => {});
+}
+
+for (const film of catalogFilms) {
+  film.addEventListener('ended', () => {
+    if (film !== catalogFilms[catalogIndex]) return;
+    film.load(); // Restore the furniture poster while the other card plays.
+    catalogIndex = (catalogIndex + 1) % catalogFilms.length;
+    syncCatalogPlayback();
+  });
+}
+
+new IntersectionObserver(([entry]) => {
+  catalogVisible = entry.isIntersecting;
+  syncCatalogPlayback();
+}).observe(document.querySelector('.mosaic'));
+document.addEventListener('visibilitychange', syncCatalogPlayback);
+reducedMotion.addEventListener('change', syncCatalogPlayback);
+
 const playback = showcase.querySelector('.playback');
 const film = showcase.querySelector('.boston-film');
 let selected = 0;
