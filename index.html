@@ -104,8 +104,8 @@ header nav { justify-self:center }
 .mosaic { grid-template-columns:repeat(4,1fr); grid-auto-rows:clamp(170px,17vw,265px); gap:5px }
 .mosaic a { position:relative; isolation:isolate; display:grid; align-items:end; overflow:hidden; background:#5c5144; color:white }
 .mosaic a:first-child,.mosaic a:last-child { grid-column:span 2 }
-.mosaic img { position:absolute; z-index:-2; width:100%; height:100%; object-fit:cover; transition:transform .4s }
-.mosaic a:hover img { transform:scale(1.035) }
+.mosaic :is(img,video) { position:absolute; z-index:-2; width:100%; height:100%; object-fit:cover; transition:transform .4s }
+.mosaic a:hover :is(img,video) { transform:scale(1.035) }
 .mosaic a:after { content:''; position:absolute; inset:0; z-index:-1; background:linear-gradient(0deg,#170e09b8,transparent 58%) }
 .mosaic span { padding:clamp(12px,1.8vw,26px); font:normal clamp(21px,2.1vw,36px)/1.07 'Prata',Georgia,serif }
 .hits,.projects { background:var(--paper) }
@@ -588,7 +588,7 @@ header .brand{filter:drop-shadow(0 1px 2px var(--outline))}
 <button type="button" class="carousel-control carousel-arrow carousel-next" aria-label="Следующий баннер"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 4 8 8-8 8"/></svg></button>
 <button type="button" class="carousel-control playback" aria-label="Приостановить показ баннеров"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5v14 M15 5v14"/></svg></button></section>
 <section class="section wrap catalog" id="catalog"><div class="catalog-content"><h2>Каталог</h2><div class="mosaic">
-<a href="https://mebelsibiri.com/folder/divany"><img src="assets/mosaic-0.jpg" loading="lazy" alt=""><span>Диваны</span></a>
+<a href="https://mebelsibiri.com/folder/divany"><video autoplay muted loop playsinline preload="metadata" poster="assets/boston-4-poster.jpg" src="assets/boston-4-sofa.mp4" aria-hidden="true"></video><span>Диваны</span></a>
 <a href="https://mebelsibiri.com/folder/kresla-i-stulya"><img src="assets/mosaic-1.jpg" loading="lazy" alt=""><span>Кресла и стулья</span></a>
 <a href="https://mebelsibiri.com/folder/krovati"><img src="assets/mosaic-2.jpg" loading="lazy" alt=""><span>Кровати</span></a>
 </div></div></section>
