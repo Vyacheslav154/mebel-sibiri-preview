@@ -558,7 +558,7 @@ header .brand{filter:drop-shadow(0 1px 2px var(--outline))}
 }
 @media(max-width:700px){
  .catalog .mosaic{grid-template-columns:1fr;gap:8px}
- .catalog .mosaic a{aspect-ratio:1;height:auto;max-height:none}
+ .catalog .mosaic a{aspect-ratio:4/3;height:auto;max-height:none}
  .catalog .mosaic span{padding:12px 18px}
 }
 
@@ -570,9 +570,9 @@ header .brand{filter:drop-shadow(0 1px 2px var(--outline))}
  .catalog .mosaic a{aspect-ratio:1;height:auto;max-height:none;min-width:0}
 }
 @media(max-width:700px){
- #catalog{width:calc(100% - 24px)}
+ #catalog{width:calc(100% - 40px)}
  .design-mat {
-   width:min(100%,45svh);
+   width:100%;
    aspect-ratio:9/16;
    justify-self:center;
  }
@@ -725,22 +725,40 @@ const slides = Array.from(showcase.querySelectorAll('.slide'));
 const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
 
 const catalogFilms = Array.from(document.querySelectorAll('.mosaic video')).reverse();
+const mobileCatalog = matchMedia('(max-width:700px)');
+const visibleCatalogFilms = new Set();
 let catalogIndex = 0;
 let catalogVisible = false;
 
 function syncCatalogPlayback() {
-  const film = catalogFilms[catalogIndex];
-  if (!catalogVisible || document.hidden || reducedMotion.matches) {
-    film.pause();
-    return;
+  const active = mobileCatalog.matches
+    ? Array.from(visibleCatalogFilms).pop()
+    : catalogVisible && catalogFilms[catalogIndex];
+  for (const film of catalogFilms) {
+    film.loop = mobileCatalog.matches;
+    if (film !== active || document.hidden || reducedMotion.matches) {
+      if (!film.paused) film.pause();
+      if (film !== active && film.currentTime > 0) film.load();
+    } else if (film.paused) {
+      film.play().catch(() => {});
+    }
   }
-  film.play().catch(() => {});
 }
 
+const cardObserver = new IntersectionObserver(entries => {
+  for (const entry of entries) {
+    const film = entry.target.querySelector('video');
+    if (entry.isIntersecting) visibleCatalogFilms.add(film);
+    else visibleCatalogFilms.delete(film);
+  }
+  if (mobileCatalog.matches) syncCatalogPlayback();
+});
+
 for (const film of catalogFilms) {
+  cardObserver.observe(film.closest('a'));
   film.addEventListener('ended', () => {
-    if (film !== catalogFilms[catalogIndex]) return;
-    film.load(); // Restore the furniture poster while the other card plays.
+    if (mobileCatalog.matches || film !== catalogFilms[catalogIndex]) return;
+    film.load();
     catalogIndex = (catalogIndex + 1) % catalogFilms.length;
     syncCatalogPlayback();
   });
@@ -748,8 +766,9 @@ for (const film of catalogFilms) {
 
 new IntersectionObserver(([entry]) => {
   catalogVisible = entry.isIntersecting;
-  syncCatalogPlayback();
+  if (!mobileCatalog.matches) syncCatalogPlayback();
 }).observe(document.querySelector('.mosaic'));
+mobileCatalog.addEventListener('change', syncCatalogPlayback);
 document.addEventListener('visibilitychange', syncCatalogPlayback);
 reducedMotion.addEventListener('change', syncCatalogPlayback);
 
