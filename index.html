@@ -444,16 +444,6 @@ main { background: #fdfcf9; }
 }
 .factory { overflow: clip; }
 
-/* Static scanlines sit between the hero film and its caption. */
-.slide.home::after {
-  content: "";
-  position: absolute;
-  inset: 0;
-  pointer-events: none;
-  z-index: -1;
-  background: repeating-linear-gradient(to bottom,
-    rgba(18,15,12,.13) 0 1px, transparent 1px 3px);
-}
 @media (max-width: 850px) {
   .model { background: radial-gradient(ellipse 70% 40% at 58% 47%, rgba(198,180,152,.27), transparent 100%); }
   .factory-layout::before {
@@ -461,9 +451,6 @@ main { background: #fdfcf9; }
     background-size: 24px 24px;
     mask-image: radial-gradient(ellipse 47% 60% at 8% 7%, black 10%, transparent 100%);
   }
-}
-@media (max-width: 700px) {
-  .slide.home::after { opacity: .72; }
 }
 
 
