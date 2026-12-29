@@ -294,3 +294,14 @@ if (edit) {
   form.onsubmit = () => {
     dirty = false;
   };
+
+for (const group of document.querySelectorAll('.palette')) {
+  const [picker, code] = group.querySelectorAll('input');
+  picker.oninput = () => {
+    code.value = picker.value;
+    changed();
+  };
+  code.oninput = () => {
+    if (/^#[a-f0-9]{6}$/i.test(code.value)) picker.value = code.value;
+  };
+}

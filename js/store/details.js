@@ -1,4 +1,4 @@
-// Одна разметка для предпросмотра в панели и карточки покупателя.
+// Предпросмотр содержимого в панели, включая скрытые варианты и черновики.
 export function showDetails(item, onAdd) {
   const node = (tag, className, text) => {
     const el = document.createElement(tag);
@@ -21,7 +21,10 @@ export function showDetails(item, onAdd) {
   if (item.description) info.append(node('p', 'fd-description', item.description));
   const select = node('select');
   select.setAttribute('aria-label', 'Исполнение');
-  for (const v of item.variants) select.add(new Option(v.label || v.id, v.id));
+  for (const v of item.variants)
+    select.add(
+      new Option([v.label, v.colour, v.upholstery, v.sku || v.id].filter(Boolean).join(' · '), v.id)
+    );
   if (item.variants.length > 1) {
     const first = item.photos[0]?.variant;
     if (item.variants.some((v) => v.id === first)) select.value = first;

@@ -7,6 +7,55 @@ import { transaction } from './transaction.js';
 
 const examples = [
   {
+    code: 'boston7',
+    source: '/#boston7',
+    assets: ['beige', 'boston7-back'],
+    description:
+      'Спинка «Бостон 7» плавно переходит в подлокотники. Выберите фиксированное или поворотное основание.',
+    colour: 'Бежевый',
+    specs: [],
+    photos: ['Кресло «Бостон 7»', 'Спинка кресла «Бостон 7»'],
+  },
+  {
+    code: 'relax-sofa',
+    source: 'https://mebelsibiri.com/product/divan-relaks',
+    assets: ['relax-sofa', 'relax-interior'],
+    description:
+      'Диван «Релакс» с высокими подлокотниками и двумя подушками. В коллекции есть кресло с такой же обивкой.',
+    colour: 'Оливковый',
+    specs: [],
+    photos: ['Диван «Релакс»', 'Мебель коллекции «Релакс» в гостиной'],
+  },
+  {
+    code: 'bono',
+    source: 'https://mebelsibiri.com/magazin/product/kreslo-bono',
+    description:
+      'Кресло «Боно» с округлой спинкой и ромбовидной стёжкой. Сиденье опирается на ножки из массива берёзы.',
+    colour: 'Тауп',
+    specs: [
+      ['Ширина', '680 мм'],
+      ['Глубина', '680 мм'],
+      ['Высота', '800 мм'],
+      ['Каркас', 'Фанера'],
+      ['Ножки', 'Массив берёзы'],
+    ],
+    photos: ['Кресло «Боно»', 'Стёжка на спинке кресла «Боно»'],
+  },
+  {
+    code: 'bono3',
+    source: 'https://mebelsibiri.com/magazin/product/kreslo-bono-3',
+    description:
+      'Компактное кресло «Боно 3» с высокой спинкой и подлокотниками. На фотографии показана обивка с растительным рисунком.',
+    colour: 'Серо-голубой',
+    specs: [
+      ['Ширина', '550 мм'],
+      ['Глубина', '660 мм'],
+      ['Высота', '870 мм'],
+      ['Высота сиденья', '470 мм'],
+    ],
+    photos: ['Кресло «Боно 3»', 'Кресло «Боно 3», вид спереди'],
+  },
+  {
     code: 'boston1',
     source: 'https://mebelsibiri.com/magazin/product/kreslo-boston-1',
     description:
@@ -62,22 +111,33 @@ export async function loadExamples(client) {
         (await client.query('SELECT 1 FROM shop.media WHERE product_id=$1 LIMIT 1', [model.id])).rowCount
       )
         continue;
-      await client.query(
-        `INSERT INTO shop.category(code,title) VALUES('armchairs','Кресла') ON CONFLICT(code) DO NOTHING`
-      );
+      const category = entry.code === 'relax-sofa' ? 'sofas' : 'armchairs';
+      await client.query(`INSERT INTO shop.category(code,title) VALUES($1,$2) ON CONFLICT(code) DO NOTHING`, [
+        category,
+        category === 'sofas' ? 'Диваны' : 'Кресла',
+      ]);
       await client.query(
         `UPDATE shop.product SET description=$2, attributes=attributes||$3::jsonb,
-        category_id=coalesce(category_id,(SELECT id FROM shop.category WHERE code='armchairs')) WHERE id=$1`,
-        [model.id, entry.description, { specs: entry.specs, source: entry.source }]
+        category_id=coalesce(category_id,(SELECT id FROM shop.category WHERE code=$4)) WHERE id=$1`,
+        [model.id, entry.description, { specs: entry.specs, source: entry.source }, category]
       );
       await client.query(
         `UPDATE shop.variant SET attributes=attributes||$2::jsonb
-        WHERE product_id=$1 AND code=$3 AND NOT attributes ? 'colour'`,
-        [model.id, { colour: entry.colour }, entry.code + '-standard']
+        WHERE product_id=$1 AND code=ANY($3::text[]) AND NOT attributes ? 'colour'`,
+        [
+          model.id,
+          { colour: entry.colour },
+          entry.code === 'boston7' ? ['boston7-swivel', 'boston7-fixed'] : [entry.code + '-standard'],
+        ]
       );
       for (const [index, alt] of entry.photos.entries()) {
         const bytes = await readFile(
-          new URL('./examples/' + entry.code + '-' + (index + 1) + '.webp', import.meta.url)
+          new URL(
+            entry.assets
+              ? '../assets/' + entry.assets[index] + '.webp'
+              : './examples/' + entry.code + '-' + (index + 1) + '.webp',
+            import.meta.url
+          )
         );
         await insertPhoto(client, model.id, index, await encodePhoto(bytes), alt);
       }

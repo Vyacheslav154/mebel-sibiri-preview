@@ -1,0 +1,34 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="store-api" content="postgres">
+  <title>Каталог мебели · Мебель Сибири</title>
+  <link rel="stylesheet" href="/styles/selection.css">
+  <link rel="stylesheet" href="/styles/catalog.css">
+  <script type="module" src="/js/store/panel.js"></script>
+</head>
+<body>
+  <header class="mast">
+    <div class="wrap mast-inner">
+      <a class="brand" href="/" aria-label="Мебель Сибири"></a>
+      <nav><a href="/catalog" class="catalog-link">Каталог</a><a href="/#collections">Коллекции</a>
+        <a href="/#business">Для бизнеса</a><a href="/#factory">О фабрике</a></nav>
+      <a class="phone" href="tel:+79831330002">+7 (983) 133-00-02</a>
+      <div class="tools">
+        <button data-open-list="wish" aria-label="Избранное"><svg viewBox="0 0 24 24"><path d="M20.7 4.9a5.2 5.2 0 0 0-7.4 0L12 6.2l-1.3-1.3a5.2 5.2 0 1 0-7.4 7.4L12 21l8.7-8.7a5.2 5.2 0 0 0 0-7.4Z"/></svg><i hidden></i></button>
+        <button data-open-list="cart" aria-label="Корзина"><svg viewBox="0 0 24 24"><path d="M4 8h16l1 13H3L4 8zm4 1V6a4 4 0 0 1 8 0v3"/></svg><i hidden></i></button>
+      </div>
+    </div>
+  </header>
+  <main class="wrap" id="shop"><p role="status">Загружаем каталог…</p></main>
+  <footer class="wrap"><a class="brand" href="/" aria-label="Мебель Сибири"></a><a href="tel:+79831330002">+7 (983) 133-00-02</a></footer>
+  <dialog id="product-list" aria-labelledby="list-title">
+    <div class="list-heading"><h2 id="list-title"></h2>
+      <button class="list-close" type="button" aria-label="Закрыть">×</button></div>
+    <div class="list-rows"></div><p class="list-summary" role="status" hidden></p>
+    <p class="list-warning" role="alert" hidden></p>
+  </dialog>
+  <script id="catalog-data" type="application/json">[]</script>
+</body></html>

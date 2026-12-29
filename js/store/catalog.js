@@ -59,33 +59,44 @@ for (const model of models) {
   }
 }
 
-export const getProduct = id => products.get(id);
-export const getVariant = id => variants.get(id);
+export const getProduct = (id) => products.get(id);
+export const getVariant = (id) => variants.get(id);
 
-// Макет определяет места для моделей и иллюстрации. Публикацией и вариантами управляет база.
-export function applyCards(cards) {
+export const publishedProducts = () => Array.from(products.values()).filter((model) => model.variants.length);
+
+// Общий индекс хранит и модели с главной, и новые карточки из админки.
+export function applyCards(cards, images = null) {
   const groups = new Map();
   for (const card of cards) {
     if (!groups.has(card.modelId)) groups.set(card.modelId, []);
     groups.get(card.modelId).push(card);
   }
   for (const id of groups.keys()) {
-    if (!products.has(id)) products.set(id,{id,url:'#product/'+id,variants:[]});
+    if (!products.has(id)) products.set(id, { id, url: '#product/' + id, variants: [] });
   }
   variants.clear();
   for (const model of products.values()) {
     const rows = groups.get(model.id) || [];
-    const info=rows[0];
+    const info = rows[0];
     if (info) {
-      model.title=info.title;
-      model.category=info.category;
-      model.description=info.description;
-      model.specs=info.specs||[];
-      model.photos=(info.photos||[]).map(photo=>({...photo,src:'/photos/'+photo.id+'.webp',small:'/photos/'+photo.id+'-small.webp'}));
+      model.title = info.title;
+      model.category = info.category;
+      model.description = info.description;
+      model.specs = info.specs || [];
+      model.photos = (info.photos || []).map((photo) => ({
+        ...photo,
+        src: images?.[photo.id] || '/photos/' + photo.id + '.webp',
+        small: images?.[photo.id] || '/photos/' + photo.id + '-small.webp',
+      }));
     }
-    model.variants = rows.map(row => ({
-      id: row.variantId, label: row.label, previewKopecks: row.unitKopecks,
-      sku: row.sku, upholstery: row.upholstery, colour: row.colour,
+    model.variants = rows.map((row) => ({
+      id: row.variantId,
+      label: row.label,
+      previewKopecks: row.unitKopecks,
+      sku: row.sku,
+      upholstery: row.upholstery,
+      colour: row.colour,
+      swatch: row.swatch,
     }));
     for (const variant of model.variants) variants.set(variant.id, { model, variant });
   }

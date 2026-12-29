@@ -861,3 +861,5 @@ details .pair {
     height: 44px;
   }
 }
+.palette {display:flex;align-items:center;gap:8px}
+.palette input[type=color]{height:42px;width:54px;padding:3px;cursor:pointer}

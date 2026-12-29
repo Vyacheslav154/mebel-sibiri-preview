@@ -1,4 +1,5 @@
-import { showDetails } from './details.js';
+import { productUrl, offline } from './links.js';
+import { variantName } from './filter.js';
 import { getProduct, getVariant, applyCards } from './catalog.js';
 import { MAX_QUANTITY, quote } from './quote.js';
 import { STORAGE_KEY, LEGACY_KEY, readSelection, setQuantity } from './selection.js';
@@ -9,15 +10,23 @@ const summary = dialog.querySelector('.list-summary');
 const close = dialog.querySelector('.list-close');
 const warning = dialog.querySelector('.list-warning');
 const money = new Intl.NumberFormat('ru-RU', {
-  style: 'currency', currency: 'RUB', minimumFractionDigits: 0, maximumFractionDigits: 2,
+  style: 'currency',
+  currency: 'RUB',
+  minimumFractionDigits: 0,
+  maximumFractionDigits: 2,
 });
-const price = value => value === null ? 'Цена по запросу' : money.format(value / 100);
+const price = (value) => (value === null ? 'Цена по запросу' : money.format(value / 100));
 
 const postgres = document.querySelector('meta[name="store-api"]')?.content === 'postgres';
 const amounts = new Map();
 
 let catalogReady = !postgres;
-if (postgres) {
+const embedded = document.getElementById('catalog-data');
+if (embedded) {
+  const images = offline ? JSON.parse(document.getElementById('images').textContent) : null;
+  applyCards(JSON.parse(embedded.textContent), images);
+  catalogReady = true;
+} else if (postgres) {
   try {
     const response = await fetch('/api/cards', { signal: AbortSignal.timeout(5000) });
     if (!response.ok) throw Error();
@@ -29,7 +38,11 @@ if (postgres) {
 }
 
 let storage;
-try { storage = window.localStorage; } catch { /* Закрытый режим браузера. */ }
+try {
+  storage = window.localStorage;
+} catch {
+  /* Закрытый режим браузера. */
+}
 let state = readSelection(storage);
 let view = 'wish';
 let choosing;
@@ -61,20 +74,21 @@ function commit(next) {
   }
   refresh();
   if (dialog.open) {
-    const target = Array.from(rows.querySelectorAll('button')).find(node =>
-      previous && node.dataset.focusKey === previous && !node.disabled);
+    const target = Array.from(rows.querySelectorAll('button')).find(
+      (node) => previous && node.dataset.focusKey === previous && !node.disabled
+    );
     (target || rows.querySelector('button:not(:disabled)') || close).focus();
   }
 }
 
 function toggleWish(id) {
   if (!getProduct(id)) return;
-  const wish = state.wish.includes(id) ? state.wish.filter(key => key !== id) : [...state.wish, id];
+  const wish = state.wish.includes(id) ? state.wish.filter((key) => key !== id) : [...state.wish, id];
   commit({ ...state, wish });
 }
 
 function cartItem(variantId) {
-  return state.cart.find(line => line.variantId === variantId);
+  return state.cart.find((line) => line.variantId === variantId);
 }
 
 function show(nextView, model) {
@@ -94,15 +108,15 @@ function add(variant) {
 
 function appendChoices(parent, model) {
   for (const variant of model.variants) {
-    const label = (variant.label || variant.id) + (cartItem(variant.id) ? ' (в корзине)' : '');
+    const label = variantName(variant) + (cartItem(variant.id) ? ' (в корзине)' : '');
     parent.append(button(label, label, () => add(variant), 'list-choice'));
   }
 }
 
-function rowFor(model) {
+function rowFor(model, variant) {
   const row = element('div', undefined, 'list-row');
   const link = element('a', model.title);
-  link.href = model.photos?.length ? '#product/'+model.id : model.url;
+  link.href = postgres || offline ? productUrl(model.id, variant?.id) : model.url;
   link.addEventListener('click', () => dialog.close());
   row.append(link);
   rows.append(row);
@@ -110,15 +124,17 @@ function rowFor(model) {
 }
 
 function lineAmount(line) {
-  return line.amountKopecks === null ? price(null) :
-    price(line.unitKopecks) + ' × ' + line.quantity + ' = ' + price(line.amountKopecks);
+  return line.amountKopecks === null
+    ? price(null)
+    : price(line.unitKopecks) + ' × ' + line.quantity + ' = ' + price(line.amountKopecks);
 }
 
 function renderCartLine(line) {
   const { model, variant } = getVariant(line.variantId);
-  const title = [model.title, variant.label].filter(Boolean).join(', ');
-  const row = rowFor(model);
-  if (variant.label) row.append(element('small', variant.label));
+  const label = variantName(variant);
+  const title = [model.title, label].join(', ');
+  const row = rowFor(model, variant);
+  if (label !== variant.id) row.append(element('small', label));
   const amount = element('small', postgres ? 'Уточняем цену…' : lineAmount(line));
   amounts.set(line.variantId, amount);
   row.append(amount);
@@ -126,16 +142,22 @@ function renderCartLine(line) {
   const stepper = element('div', undefined, 'list-stepper');
   function control(symbol, action, quantity) {
     const node = button(symbol, action + ' — ' + title, () =>
-      commit(setQuantity(state, variant.id, quantity)));
+      commit(setQuantity(state, variant.id, quantity))
+    );
     node.dataset.focusKey = variant.id + symbol;
     node.disabled = quantity < 1 || quantity > MAX_QUANTITY;
     return node;
   }
-  stepper.append(control('−', 'Уменьшить количество', line.quantity - 1),
-    element('span', String(line.quantity)), control('+', 'Увеличить количество', line.quantity + 1));
+  stepper.append(
+    control('−', 'Уменьшить количество', line.quantity - 1),
+    element('span', String(line.quantity)),
+    control('+', 'Увеличить количество', line.quantity + 1)
+  );
   const controls = element('div', undefined, 'list-controls');
-  controls.append(stepper, button('Убрать', 'Убрать — ' + title, () =>
-    commit(setQuantity(state, variant.id, 0)), 'list-remove'));
+  controls.append(
+    stepper,
+    button('Убрать', 'Убрать — ' + title, () => commit(setQuantity(state, variant.id, 0)), 'list-remove')
+  );
   row.append(controls);
 }
 
@@ -152,13 +174,15 @@ function renderTotal(result) {
 
 async function confirmEstimate(items) {
   // Статическая витрина работает автономно. API включён только на сервере предпросмотра.
-  if (!document.querySelector('meta[name="store-api"]')) return;
+  if (offline || !document.querySelector('meta[name="store-api"]')) return;
   const controller = new AbortController();
   request = controller;
   try {
     const response = await fetch('/api/quote', {
-      method: 'POST', headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify(items), signal: controller.signal,
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(items),
+      signal: controller.signal,
     });
     if (!response.ok) throw Error();
     const result = await response.json();
@@ -180,7 +204,9 @@ function renderDialog() {
   const heading = dialog.querySelector('h2');
   if (view === 'choose') {
     heading.textContent = choosing.title;
-    rows.append(element('p', postgres ? 'Выберите исполнение.' : 'Выберите основание. Цена уточняется у фабрики.'));
+    rows.append(
+      element('p', postgres ? 'Выберите исполнение.' : 'Выберите основание. Цена уточняется у фабрики.')
+    );
     appendChoices(rows, choosing);
     return;
   }
@@ -188,8 +214,14 @@ function renderDialog() {
     heading.textContent = 'Избранное';
     for (const id of state.wish) {
       const row = rowFor(getProduct(id));
-      row.append(button('Убрать', 'Убрать из избранного — ' + getProduct(id).title,
-        () => toggleWish(id), 'list-remove'));
+      row.append(
+        button(
+          'Убрать',
+          'Убрать из избранного — ' + getProduct(id).title,
+          () => toggleWish(id),
+          'list-remove'
+        )
+      );
     }
     if (!state.wish.length) rows.append(element('p', 'Здесь появятся модели, отмеченные сердечком.'));
     return;
@@ -201,8 +233,14 @@ function renderDialog() {
     const row = rowFor(model);
     row.append(element('small', 'Выберите основание'));
     appendChoices(row, model);
-    row.append(button('Убрать', 'Убрать — ' + model.title, () =>
-      commit({ ...state, undecided: state.undecided.filter(key => key !== id) }), 'list-remove'));
+    row.append(
+      button(
+        'Убрать',
+        'Убрать — ' + model.title,
+        () => commit({ ...state, undecided: state.undecided.filter((key) => key !== id) }),
+        'list-remove'
+      )
+    );
   }
   const estimate = postgres ? quote(state.cart, () => null) : quote(state.cart);
   estimate.lines.forEach(renderCartLine);
@@ -231,8 +269,14 @@ function refresh() {
       node.textContent = 'Недоступно';
       continue;
     }
-    node.textContent = model.variants.length > 1 ? (postgres ? 'Выбрать вариант' : 'Выбрать основание') :
-      cartItem(model.variants[0].id) ? 'В корзине' : 'Добавить в корзину';
+    node.textContent =
+      model.variants.length > 1
+        ? postgres
+          ? 'Выбрать вариант'
+          : 'Выбрать основание'
+        : cartItem(model.variants[0].id)
+          ? 'В корзине'
+          : 'Добавить в корзину';
   }
   const count = state.cart.reduce((n, item) => n + item.quantity, state.undecided.length);
   for (const node of document.querySelectorAll('[data-open-list]')) {
@@ -241,6 +285,9 @@ function refresh() {
     badge.textContent = String(size);
     badge.hidden = size === 0;
   }
+  const order = document.querySelector('.order');
+  if (order?.dataset.variant)
+    order.textContent = cartItem(order.dataset.variant) ? 'В корзине · открыть' : 'Добавить в корзину';
   if (dialog.open) renderDialog();
 }
 
@@ -252,15 +299,17 @@ function renderPrices() {
       card.hidden = !model.variants.length;
       card.querySelector('h3').textContent = model.title;
       if (model.photos?.length) {
-        const [cover,second]=model.photos;
-        const main=card.querySelector('.product-photo img');
-        main.src=cover.small;
-        main.alt=cover.alt||model.title;
-        const rear=card.querySelector('.rear-view');
-        if(rear) rear.src=second?.small||cover.small;
-        card.querySelector('.hit-link').href='#product/'+model.id;
+        const [cover, second] = model.photos;
+        const main = card.querySelector('.product-photo img');
+        main.src = cover.small;
+        main.alt = cover.alt || model.title;
+        const rear = card.querySelector('.rear-view');
+        if (rear) rear.src = second?.small || cover.small;
+        card.querySelector('.hit-link').href = productUrl(model.id);
       }
-      const values = catalogReady ? model.variants.map(item => item.previewKopecks).filter(Number.isSafeInteger) : [];
+      const values = catalogReady
+        ? model.variants.map((item) => item.previewKopecks).filter(Number.isSafeInteger)
+        : [];
       const prefix = model.variants.length > 1 ? 'от ' : '';
       target.textContent = values.length ? prefix + price(Math.min(...values)) : price(null);
     } else if (model.reference) {
@@ -272,22 +321,14 @@ function renderPrices() {
 }
 renderPrices();
 
-function openProduct(){
-  const match=location.hash.match(/^#product\/([a-z0-9_-]+)$/);
-  if(!postgres||!match) return;
-  const model=getProduct(match[1]);
-  if(!model?.variants.length||!model.photos) return;
-  document.querySelector('.furniture')?.close();
-  showDetails(model,add);
-  const hash=location.hash;
-  document.querySelector('.furniture').addEventListener('close',()=>{
-    if(location.hash===hash)history.replaceState(null,'',location.pathname+location.search);
-  },{once:true});
+function openLegacy() {
+  const match = location.hash.match(/^#product\/([a-z0-9_-]+)$/);
+  if (postgres && match) location.replace(productUrl(match[1]));
 }
-window.addEventListener('hashchange',openProduct);
-openProduct();
+window.addEventListener('hashchange', openLegacy);
+openLegacy();
 
-document.addEventListener('click', event => {
+document.addEventListener('click', (event) => {
   const target = event.target.closest('[data-wish],[data-add],[data-open-list]');
   if (!target) return;
   event.preventDefault();
@@ -295,16 +336,25 @@ document.addEventListener('click', event => {
   if (wish) return toggleWish(wish);
   if (openList) return show(openList);
   const model = getProduct(id);
-  if (model.variants.length > 1) show('choose', model);
+  if (postgres && model.variants.length > 1) location.assign(productUrl(model.id));
+  else if (model.variants.length > 1) show('choose', model);
   else add(model.variants[0]);
 });
 
 close.addEventListener('click', () => dialog.close());
 dialog.addEventListener('close', () => request?.abort());
-window.addEventListener('storage', event => {
+window.addEventListener('storage', (event) => {
   if ([STORAGE_KEY, LEGACY_KEY, null].includes(event.key)) {
     state = readSelection(storage);
     refresh();
   }
 });
 refresh();
+
+if (document.getElementById('shop')) {
+  const { mountShop } = await import('./shop.js');
+  mountShop(document.getElementById('shop'), { refresh, cartItem, add });
+}
+window.addEventListener('pageshow', (event) => {
+  if (event.persisted && postgres) location.reload();
+});

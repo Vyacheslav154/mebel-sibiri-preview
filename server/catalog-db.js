@@ -53,6 +53,7 @@ export async function connectCatalog(connectionString) {
         sku: row.sku,
         upholstery: row.upholstery,
         colour: row.colour,
+        swatch: row.swatch,
         unitKopecks: row.price_kopecks === null ? null : Number(row.price_kopecks),
       }));
     },

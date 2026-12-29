@@ -10,7 +10,7 @@ export function emptySelection() {
 
 function productIds(input) {
   if (!Array.isArray(input)) return [];
-  return [...new Set(input.filter(id => getProduct(id)))];
+  return [...new Set(input.filter(id => getProduct(id)?.variants.length))];
 }
 
 function migrate(previous) {

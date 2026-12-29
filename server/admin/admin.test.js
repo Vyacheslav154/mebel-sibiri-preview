@@ -133,6 +133,7 @@ test('Галерея, привязка к исполнению, изоляция
     const path = '/products/' + code;
     const picture = await readFile(new URL('../../db/examples/boston1-1.webp', import.meta.url));
     await request('/new', user.cookie, { csrf: user.csrf, code, title: 'Галерея' });
+    let extra = {};
     async function submit(rows, visibility = 'draft', blob = picture) {
       const data = new FormData();
       const fields = {
@@ -146,6 +147,9 @@ test('Галерея, привязка к исполнению, изоляция
         ['label_' + id]: 'Синий',
         ['colour_' + id]: 'Синий',
         ['upholstery_' + id]: 'Ткань',
+        ['swatch_' + id]: '#204060',
+        ['active_' + id]: 'yes',
+        ...extra,
         specs: JSON.stringify([['Ширина', '510 мм']]),
         gallery: JSON.stringify(rows),
       };
@@ -191,10 +195,59 @@ test('Галерея, привязка к исполнению, изоляция
     assert.equal((await request('/photos/' + a + '.webp', user.cookie)).status, 404);
     const card = (await reader.cards()).find((c) => c.modelId === code);
     assert.equal(card.photos[0].variant, id);
+    assert.equal(card.swatch, '#204060');
+    const page = origin + '/product/' + code;
+    const visible = async (url) => {
+      const response = await fetch(url);
+      assert.equal(response.status, 200);
+      const html = await response.text();
+      const json = html.match(/id="catalog-data" type="application\/json">([^<]+)</)[1];
+      return JSON.parse(json).filter((c) => c.modelId === code);
+    };
+    assert.deepEqual(await visible(origin + '/catalog'), [card]);
+    assert.deepEqual(await visible(page), [card]);
     assert.deepEqual(card.specs, [['Ширина', '510 мм']]);
     assert.equal((await fetch(origin + image)).headers.get('content-type'), 'image/webp');
     assert.equal((await fetch(origin + '/photos/' + b + '-small.webp')).status, 200);
+    const second = code + '-green';
+    assert.equal(
+      (
+        await request(path + '/variant', user.cookie, {
+          csrf: user.csrf,
+          revision: await revision(path, user),
+          code: second,
+          label: 'Второй',
+        })
+      ).status,
+      303
+    );
+    assert.deepEqual(await visible(page), [card]);
+    extra = {
+      ['sku_' + second]: '',
+      ['label_' + second]: 'Второй',
+      ['colour_' + second]: 'Зелёный',
+      ['upholstery_' + second]: 'Велюр',
+      ['swatch_' + second]: 'invalid',
+      ['active_' + second]: 'yes',
+    };
+    const publish = () => submit([{ ...row, id: b }], 'published');
+    assert.equal((await publish()).status, 400);
+    assert.deepEqual(await visible(page), [card]);
+    extra['swatch_' + second] = '#118844';
+    assert.equal((await publish()).status, 200);
+    assert.equal((await visible(page)).length, 2);
+    extra['active_' + id] = 'no';
+    assert.equal((await publish()).status, 200);
+    const remaining = await visible(page);
+    assert.deepEqual(
+      remaining.map((c) => [c.variantId, c.swatch, c.photos]),
+      [[second, '#118844', []]]
+    );
+    assert.equal((await fetch(origin + image)).status, 404);
+    await assert.rejects(reader.estimate([{ variantId: id, quantity: 1 }]));
     assert.equal((await submit([{ ...row, id: b }], 'hidden')).status, 200);
+    assert.equal((await fetch(page)).status, 404);
+    assert.deepEqual(await visible(origin + '/catalog'), []);
     assert.equal((await fetch(origin + image)).status, 404);
   } finally {
     live.close();

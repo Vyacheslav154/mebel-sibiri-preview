@@ -178,7 +178,7 @@ export function editor(user, item, categories, saved) {
               <div class="section-top"><b id="photo-caption"></b><button type="button" id="cover" class="secondary">На обложку</button></div>
               <label>Описание снимка<input id="alt" maxlength="180" placeholder="Например, вид кресла сбоку"></label>
               <label>Для какого исполнения<select id="photo-variant"><option value="">Для всей модели</option>
-                ${item.variants.map((v) => option(v.code, v.label || v.code, null)).join('')}</select></label>
+                ${item.variants.map((v) => option(v.code, [v.label, v.colour, v.upholstery, v.sku || v.code].filter(Boolean).join(' · '), null)).join('')}</select></label>
               ${
                 edit
                   ? `<div class="photo-tools"><button type="button" id="prev" aria-label="Сдвинуть влево">←</button>
@@ -225,7 +225,15 @@ export function editor(user, item, categories, saved) {
       </div><div class="pair fabrics">
         <label>Обивка<input name="upholstery_${v.code}" value="${escape(v.upholstery)}" maxlength="100" ${edit ? '' : 'disabled'}></label>
         <label>Цвет<input name="colour_${v.code}" value="${escape(v.colour)}" maxlength="100" ${edit ? '' : 'disabled'}></label>
-            </div></div>`
+      </div><div class="pair fabrics">
+        <label>Оттенок на витрине<span class="palette">
+          <input type="color" aria-label="Палитра" value="${escape(v.swatch || '#bba587')}" ${edit ? '' : 'disabled'}>
+          <input name="swatch_${v.code}" value="${escape(v.swatch)}" pattern="#[a-fA-F0-9]{6}" maxlength="7" placeholder="Автоматически" ${edit ? '' : 'disabled'}>
+        </span></label>
+        <label>Показывать на сайте<select name="active_${v.code}" ${edit ? '' : 'disabled'}>
+          ${option('yes', 'Да', v.active ? 'yes' : 'no')}${option('no', 'Нет', v.active ? 'yes' : 'no')}
+        </select></label>
+      </div></div>`
         )
         .join('')}</section>
       <div class="actions save-bar"><button>Сохранить изменения</button><a href="/">Отмена</a>
@@ -233,7 +241,7 @@ export function editor(user, item, categories, saved) {
     </form>
     ${
       edit
-        ? `<details class="sheet padded"><summary>Добавить вариант</summary><form method="post" action="${path}/variant">
+        ? `<details class="sheet padded"><summary>Добавить вариант</summary><p>Новый вариант будет скрыт. Заполните его данные и выберите «Показывать на сайте».</p><form method="post" action="${path}/variant">
       ${revision}<div class="pair"><label>Исполнение<input name="label" maxlength="140" required></label>${codeField(80)}</div>
       <button>Добавить вариант</button></form></details>`
         : ''

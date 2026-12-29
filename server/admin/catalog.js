@@ -60,7 +60,7 @@ export async function product(client, code, lock = false) {
   item.variants = (
     await client.query(
       `SELECT id,code,label,sku,price_kopecks,attributes->>'upholstery' AS upholstery,
-    attributes->>'colour' AS colour,updated_at::text AS stamp
+    attributes->>'colour' AS colour,attributes->>'swatch' AS swatch,active,updated_at::text AS stamp
     FROM shop.variant WHERE product_id=$1 ORDER BY code ${lock ? 'FOR UPDATE' : ''}`,
       [item.id]
     )
@@ -124,6 +124,26 @@ async function edit(client, user, item, form, gallery) {
             { colour, upholstery },
           ]);
         }
+      }
+      const swatchKey = 'swatch_' + v.code;
+      if (Object.hasOwn(form, swatchKey)) {
+        fields.add(swatchKey);
+        const swatch = field(form[swatchKey], 7);
+        if (swatch && !/^#[a-f0-9]{6}$/i.test(swatch)) invalid('Выберите оттенок на палитре.');
+        if (swatch !== (v.swatch || '')) {
+          await client.query(`UPDATE shop.variant SET attributes=attributes||$2::jsonb WHERE id=$1`, [
+            v.id,
+            { swatch },
+          ]);
+        }
+      }
+      const activeKey = 'active_' + v.code;
+      if (Object.hasOwn(form, activeKey)) {
+        fields.add(activeKey);
+        if (!['yes', 'no'].includes(form[activeKey])) invalid('Проверьте видимость исполнения.');
+        const active = form[activeKey] === 'yes';
+        if (active !== v.active)
+          await client.query('UPDATE shop.variant SET active=$2 WHERE id=$1', [v.id, active]);
       }
       const sku = field(form['sku_' + v.code], 80) || null;
       const label = field(form['label_' + v.code], 140);
@@ -189,7 +209,7 @@ export async function save(client, user, path, form, gallery) {
       requireRight(user, 'catalog_edit');
       const code = field(form.code, 80, true);
       if (!/^[a-z0-9][a-z0-9_-]*$/.test(code)) invalid('Проверьте код варианта.');
-      await client.query('INSERT INTO shop.variant(product_id,code,label,active) VALUES ($1,$2,$3,true)', [
+      await client.query('INSERT INTO shop.variant(product_id,code,label,active) VALUES ($1,$2,$3,false)', [
         item.id,
         code,
         field(form.label, 140, true),
