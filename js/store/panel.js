@@ -12,6 +12,9 @@ const money = new Intl.NumberFormat('ru-RU', {
 });
 const price = value => value === null ? 'Цена по запросу' : money.format(value / 100);
 
+const postgres = document.querySelector('meta[name="store-api"]')?.content === 'postgres';
+const amounts = new Map();
+
 let storage;
 try { storage = window.localStorage; } catch { /* Закрытый режим браузера. */ }
 let state = readSelection(storage);
@@ -93,14 +96,19 @@ function rowFor(model) {
   return row;
 }
 
+function lineAmount(line) {
+  return line.amountKopecks === null ? price(null) :
+    price(line.unitKopecks) + ' × ' + line.quantity + ' = ' + price(line.amountKopecks);
+}
+
 function renderCartLine(line) {
   const { model, variant } = getVariant(line.variantId);
   const title = [model.title, variant.label].filter(Boolean).join(', ');
   const row = rowFor(model);
   if (variant.label) row.append(element('small', variant.label));
-  const amount = line.amountKopecks === null ? price(null) :
-    price(line.unitKopecks) + ' × ' + line.quantity + ' = ' + price(line.amountKopecks);
-  row.append(element('small', amount));
+  const amount = element('small', postgres ? 'Уточняем цену…' : lineAmount(line));
+  amounts.set(line.variantId, amount);
+  row.append(amount);
 
   const stepper = element('div', undefined, 'list-stepper');
   function control(symbol, action, quantity) {
@@ -141,20 +149,25 @@ async function confirmEstimate(items) {
     });
     if (!response.ok) throw Error();
     const result = await response.json();
-    if (!controller.signal.aborted) renderTotal(result);
+    if (controller.signal.aborted) return;
+    for (const line of result.lines) amounts.get(line.variantId).textContent = lineAmount(line);
+    renderTotal(result);
   } catch {
-    if (!controller.signal.aborted) summary.textContent = 'Сумму пока не удалось подтвердить.';
+    if (controller.signal.aborted) return;
+    if (postgres) for (const node of amounts.values()) node.textContent = 'Нет расчёта';
+    summary.textContent = 'Сумму пока не удалось подтвердить.';
   }
 }
 
 function renderDialog() {
   request?.abort();
+  amounts.clear();
   rows.replaceChildren();
   summary.hidden = true;
   const heading = dialog.querySelector('h2');
   if (view === 'choose') {
     heading.textContent = choosing.title;
-    rows.append(element('p', 'Выберите основание. Цена уточняется у фабрики.'));
+    rows.append(element('p', postgres ? 'Выберите основание.' : 'Выберите основание. Цена уточняется у фабрики.'));
     appendChoices(rows, choosing);
     return;
   }
@@ -178,13 +191,16 @@ function renderDialog() {
     row.append(button('Убрать', 'Убрать — ' + model.title, () =>
       commit({ ...state, undecided: state.undecided.filter(key => key !== id) }), 'list-remove'));
   }
-  const estimate = quote(state.cart);
+  const estimate = postgres ? quote(state.cart, () => null) : quote(state.cart);
   estimate.lines.forEach(renderCartLine);
   if (!rows.children.length) {
     rows.append(element('p', 'Корзина пока пуста.'));
     return;
   }
-  renderTotal(estimate);
+  if (postgres && state.cart.length) {
+    summary.hidden = false;
+    summary.textContent = 'Уточняем сумму…';
+  } else renderTotal(estimate);
   if (state.cart.length) void confirmEstimate(state.cart);
 }
 
@@ -210,15 +226,30 @@ function refresh() {
   if (dialog.open) renderDialog();
 }
 
-for (const card of document.querySelectorAll('.hit-card[data-item]')) {
-  const model = getProduct(card.dataset.item);
-  const target = card.querySelector('[data-price]');
-  if (model.reference) {
-    const { source, kopecks, label } = model.reference;
-    target.textContent = price(kopecks);
-    target.after(element('small', 'На ' + source + ' · ' + label, 'market-variant'));
-  } else target.textContent = price(model.variants[0].previewKopecks);
+async function renderPrices() {
+  let prices;
+  if (postgres) {
+    try {
+      const response = await fetch('/api/offers');
+      if (!response.ok) throw Error();
+      prices = new Map((await response.json()).map(row => [row.variantId, row.unitKopecks]));
+    } catch { /* При сбое не подставляем цены макета. */ }
+  }
+  for (const card of document.querySelectorAll('.hit-card[data-item]')) {
+    const model = getProduct(card.dataset.item);
+    const target = card.querySelector('[data-price]');
+    if (postgres) {
+      const values = model.variants.map(item => prices?.get(item.id)).filter(Number.isSafeInteger);
+      const prefix = model.variants.length > 1 ? 'от ' : '';
+      target.textContent = values.length ? prefix + price(Math.min(...values)) : price(null);
+    } else if (model.reference) {
+      const { source, kopecks, label } = model.reference;
+      target.textContent = price(kopecks);
+      target.after(element('small', 'На ' + source + ' · ' + label, 'market-variant'));
+    } else target.textContent = price(model.variants[0].previewKopecks);
+  }
 }
+void renderPrices();
 
 document.addEventListener('click', event => {
   const target = event.target.closest('[data-wish],[data-add],[data-open-list]');

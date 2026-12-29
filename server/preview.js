@@ -19,7 +19,7 @@ function json(res, status, data) {
   res.end(JSON.stringify(data));
 }
 
-async function estimate(req, res) {
+async function estimate(req, res, catalog) {
   if (req.method !== 'POST') {
     res.setHeader('Allow', 'POST');
     return json(res, 405, { error: 'method_not_allowed' });
@@ -39,7 +39,7 @@ async function estimate(req, res) {
   }
   try {
     const payload = JSON.parse(Buffer.concat(chunks).toString('utf8'));
-    return json(res, 200, quote(payload));
+    return json(res, 200, catalog ? await catalog.estimate(payload) : quote(payload));
   } catch (error) {
     if (error instanceof SyntaxError || error instanceof InvalidCart) {
       return json(res, 400, { error: 'invalid_cart' });
@@ -81,7 +81,7 @@ async function serveFile(req, res, path) {
   }
 }
 
-async function route(req, res) {
+async function route(req, res, catalog) {
   res.setHeader('Cache-Control', 'no-store');
   res.setHeader('X-Content-Type-Options', 'nosniff');
   res.setHeader('Referrer-Policy', 'no-referrer');
@@ -99,19 +99,22 @@ async function route(req, res) {
     if (req.headers.origin && req.headers.origin !== 'http://' + req.headers.host) {
       return res.writeHead(403).end();
     }
-    return estimate(req, res);
+    return estimate(req, res, catalog);
   }
   if (!['GET', 'HEAD'].includes(req.method)) return res.writeHead(405, { Allow: 'GET, HEAD' }).end();
+  if (path === '/api/offers' && catalog) return json(res, 200, await catalog.offers());
   if (path === '/' || path === '/index.html') {
-    res.writeHead(200, { 'Content-Type': 'text/html; charset=utf-8' }).end(page);
+    res.writeHead(200, { 'Content-Type': 'text/html; charset=utf-8' }).end(
+      catalog ? page.replace('name="store-api" content="local"', 'name="store-api" content="postgres"') : page
+    );
     return;
   }
   return serveFile(req, res, path);
 }
 
-export function previewServer() {
+export function previewServer(catalog) {
   return createServer({ headersTimeout: 5000, requestTimeout: 10000 }, (req, res) => {
-    route(req, res).catch(error => {
+    route(req, res, catalog).catch(error => {
       if (res.headersSent) res.destroy();
       else res.writeHead(error.code === 'ENOENT' ? 404 : 500).end();
     });
@@ -119,5 +122,10 @@ export function previewServer() {
 }
 
 if (process.argv[1] === fileURLToPath(import.meta.url)) {
-  previewServer().listen(8080, '127.0.0.1', () => console.log('http://127.0.0.1:8080/'));
+  let catalog;
+  if (process.env.STORE_DATABASE_URL) {
+    const { connectCatalog } = await import('./catalog-db.js');
+    catalog = await connectCatalog(process.env.STORE_DATABASE_URL);
+  }
+  previewServer(catalog).listen(8080, '127.0.0.1', () => console.log('http://127.0.0.1:8080/'));
 }

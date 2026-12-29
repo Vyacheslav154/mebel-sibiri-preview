@@ -1,0 +1,10 @@
+node_modules/
+.env
+.env.*
+!.env.example
+.pg-dev/
+pgdata/
+*.dump
+*.backup
+*.sql.gz
+*.log

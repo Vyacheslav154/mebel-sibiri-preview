@@ -11,22 +11,30 @@ export function validQuantity(value) {
 }
 
 // Единственный вход — коды вариантов и количество. Цены не принимаем от клиента.
-export function quote(items) {
+export function validateItems(items) {
   if (!Array.isArray(items) || items.length > MAX_LINES) throw new InvalidCart();
   const seen = new Set();
-  let subtotalKopecks = 0;
-  let needsPrice = false;
-  const lines = items.map(item => {
+  for (const item of items) {
     if (!item || typeof item !== 'object' || Object.keys(item).length !== 2 ||
         !Object.hasOwn(item, 'variantId') || !Object.hasOwn(item, 'quantity')) {
       throw new InvalidCart();
     }
     const { variantId, quantity } = item;
-    const entry = getVariant(variantId);
-    if (!entry || seen.has(variantId) || !validQuantity(quantity)) throw new InvalidCart();
+    if (typeof variantId !== 'string' || !/^[a-z0-9][a-z0-9_-]{0,79}$/.test(variantId) ||
+        seen.has(variantId) || !validQuantity(quantity)) throw new InvalidCart();
     seen.add(variantId);
+  }
+}
 
-    const unitKopecks = entry.variant.previewKopecks;
+export function quote(items, lookup = id => getVariant(id)?.variant.previewKopecks) {
+  validateItems(items);
+  let subtotalKopecks = 0;
+  let needsPrice = false;
+  const lines = items.map(({ variantId, quantity }) => {
+    const unitKopecks = lookup(variantId);
+    if (unitKopecks !== null && (!Number.isSafeInteger(unitKopecks) || unitKopecks <= 0)) {
+      throw new InvalidCart();
+    }
     const amountKopecks = unitKopecks === null ? null : unitKopecks * quantity;
     if (amountKopecks === null) needsPrice = true;
     else subtotalKopecks += amountKopecks;
