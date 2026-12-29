@@ -1,3 +1,4 @@
+import { showDetails } from './details.js';
 import { getProduct, getVariant, applyCards } from './catalog.js';
 import { MAX_QUANTITY, quote } from './quote.js';
 import { STORAGE_KEY, LEGACY_KEY, readSelection, setQuantity } from './selection.js';
@@ -101,7 +102,7 @@ function appendChoices(parent, model) {
 function rowFor(model) {
   const row = element('div', undefined, 'list-row');
   const link = element('a', model.title);
-  link.href = model.url;
+  link.href = model.photos?.length ? '#product/'+model.id : model.url;
   link.addEventListener('click', () => dialog.close());
   row.append(link);
   rows.append(row);
@@ -250,6 +251,15 @@ function renderPrices() {
     if (postgres) {
       card.hidden = !model.variants.length;
       card.querySelector('h3').textContent = model.title;
+      if (model.photos?.length) {
+        const [cover,second]=model.photos;
+        const main=card.querySelector('.product-photo img');
+        main.src=cover.small;
+        main.alt=cover.alt||model.title;
+        const rear=card.querySelector('.rear-view');
+        if(rear) rear.src=second?.small||cover.small;
+        card.querySelector('.hit-link').href='#product/'+model.id;
+      }
       const values = catalogReady ? model.variants.map(item => item.previewKopecks).filter(Number.isSafeInteger) : [];
       const prefix = model.variants.length > 1 ? 'от ' : '';
       target.textContent = values.length ? prefix + price(Math.min(...values)) : price(null);
@@ -261,6 +271,21 @@ function renderPrices() {
   }
 }
 renderPrices();
+
+function openProduct(){
+  const match=location.hash.match(/^#product\/([a-z0-9_-]+)$/);
+  if(!postgres||!match) return;
+  const model=getProduct(match[1]);
+  if(!model?.variants.length||!model.photos) return;
+  document.querySelector('.furniture')?.close();
+  showDetails(model,add);
+  const hash=location.hash;
+  document.querySelector('.furniture').addEventListener('close',()=>{
+    if(location.hash===hash)history.replaceState(null,'',location.pathname+location.search);
+  },{once:true});
+}
+window.addEventListener('hashchange',openProduct);
+openProduct();
 
 document.addEventListener('click', event => {
   const target = event.target.closest('[data-wish],[data-add],[data-open-list]');

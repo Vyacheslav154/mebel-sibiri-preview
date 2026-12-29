@@ -102,6 +102,11 @@ async function route(req, res, catalog) {
     return estimate(req, res, catalog);
   }
   if (!['GET', 'HEAD'].includes(req.method)) return res.writeHead(405, { Allow: 'GET, HEAD' }).end();
+  if (catalog && path.startsWith('/photos/')) {
+    const { photoRoute }=await import('./photos.js');
+    const match=path.match(photoRoute);
+    if (match) return catalog.photo(res,match);
+  }
   if (path === '/api/cards' && catalog) return json(res, 200, await catalog.cards());
   if (path === '/api/offers' && catalog) return json(res, 200, await catalog.offers());
   if (path === '/' || path === '/index.html') {

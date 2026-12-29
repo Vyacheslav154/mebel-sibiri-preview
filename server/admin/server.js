@@ -1,3 +1,5 @@
+import { uploadForm, prepareGallery } from './gallery.js';
+import { photoRoute, sendPhoto } from '../photos.js';
 import { createServer } from 'node:http';
 import { readFile } from 'node:fs/promises';
 import { fileURLToPath } from 'node:url';
@@ -61,6 +63,7 @@ export async function adminServer(connectionString, key) {
 
   // Один локальный процесс. После остановки сеансы недействительны.
   const sessions = new Map();
+  let uploading = 0;
   let attempts = [],
     checking = 0;
   async function handle(req, res) {
@@ -69,7 +72,7 @@ export async function adminServer(connectionString, key) {
     res.setHeader('Referrer-Policy', 'same-origin');
     res.setHeader(
       'Content-Security-Policy',
-      "default-src 'none'; style-src 'self'; img-src 'self'; base-uri 'none'; frame-ancestors 'none'; form-action 'self'"
+      "default-src 'none'; style-src 'self'; img-src 'self' blob:; script-src 'self'; connect-src 'self'; base-uri 'none'; frame-ancestors 'none'; form-action 'self'"
     );
     const host = '127.0.0.1:' + req.socket.localPort;
     if (req.headers.host !== host || !req.url.startsWith('/') || req.url.startsWith('//'))
@@ -79,6 +82,14 @@ export async function adminServer(connectionString, key) {
     const path = url.pathname;
     if (!['GET', 'POST'].includes(req.method)) return res.writeHead(405).end();
     const post = req.method === 'POST';
+    if (!post && ['/editor.js', '/js/store/details.js', '/styles/details.css'].includes(path)) {
+      const file = await readFile(
+        new URL(path === '/editor.js' ? './editor.js' : '../..' + path, import.meta.url)
+      );
+      return res
+        .writeHead(200, { 'Content-Type': path.endsWith('.css') ? 'text/css' : 'text/javascript' })
+        .end(file);
+    }
     if (!post && path === '/admin.css') return res.writeHead(200, { 'Content-Type': 'text/css' }).end(css);
     if (!post && asset.test(path)) {
       const file = await readFile(new URL('../..' + path, import.meta.url));
@@ -86,7 +97,8 @@ export async function adminServer(connectionString, key) {
         .writeHead(200, { 'Content-Type': path.endsWith('.png') ? 'image/png' : 'image/webp' })
         .end(file);
     }
-    const form = post ? await parse(req, origin) : null;
+    const upload = post && req.headers['content-type']?.startsWith('multipart/form-data;');
+    const form = post && !upload ? await parse(req, origin) : null;
     const token = req.headers.cookie
       ?.split(';')
       .map((s) => s.trim())
@@ -103,6 +115,7 @@ export async function adminServer(connectionString, key) {
       );
     if (path === '/login') {
       if (!post) return html(res, view.login());
+      if (upload) return res.writeHead(415).end();
       attempts = attempts.filter((t) => t > now - 60000);
       if (attempts.length >= 8 || checking >= 2) {
         res.setHeader('Retry-After', '60');
@@ -126,7 +139,10 @@ export async function adminServer(connectionString, key) {
       }
     }
     if (!session) return redirect(res, '/login');
-    if (post && session.csrf !== form.csrf)
+    if (
+      post &&
+      (req.headers.origin !== origin || session.csrf !== (upload ? req.headers['x-csrf-token'] : form.csrf))
+    )
       throw new Problem(403, 'Обновите страницу для повторной отправки.');
     const client = await pool.connect();
     try {
@@ -144,6 +160,24 @@ export async function adminServer(connectionString, key) {
       session.last = now;
       user.csrf = session.csrf;
       requireRight(user, 'catalog_read');
+      if (upload) {
+        requireRight(user, 'catalog_edit');
+        if (!/^\/products\/[a-z0-9_-]+$/.test(path)) throw new Problem(404, 'Карточка не найдена.');
+        if (uploading >= 2) throw new Problem(429, 'Сервер обрабатывает фотографии. Повторите через минуту.');
+        uploading++;
+        try {
+          const { fields, files } = await uploadForm(req);
+          if (fields.csrf !== session.csrf) throw new Problem(403, 'Войдите снова.');
+          const gallery = await prepareGallery(fields.gallery, files);
+          delete fields.gallery;
+          const location = await save(client, user, path, fields, gallery);
+          return res.writeHead(200, { 'Content-Type': 'application/json' }).end(JSON.stringify({ location }));
+        } finally {
+          uploading--;
+        }
+      }
+      const image = path.match(photoRoute);
+      if (!post && image) return await sendPhoto(client, res, image, false);
       if (post) return redirect(res, await save(client, user, path, form));
       const saved = url.searchParams.get('saved') === '1';
       if (path === '/') return html(res, view.list(user, await catalog(client), url.searchParams));
@@ -166,7 +200,7 @@ export async function adminServer(connectionString, key) {
       client.release();
     }
   }
-  const server = createServer({ requestTimeout: 15000, headersTimeout: 5000 }, (req, res) => {
+  const server = createServer({ requestTimeout: 60000, headersTimeout: 5000 }, (req, res) => {
     handle(req, res).catch((error) => {
       if (res.headersSent) return res.destroy();
       if (error instanceof Problem) return html(res, view.errorView(error.message), error.status);

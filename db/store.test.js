@@ -41,7 +41,7 @@ before(async () => {
   await seed(owner);
   const name = pg.escapeIdentifier(role.name);
   await query('GRANT USAGE ON SCHEMA storefront TO ' + name);
-  await query('GRANT SELECT ON storefront.offers TO ' + name);
+  await query('GRANT SELECT ON storefront.offers,storefront.cards,storefront.photos TO ' + name);
   catalog = await connectCatalog(readerUrl);
   productId = (await one(`INSERT INTO shop.product(code,title,visibility)
     VALUES ($1,'Кресло','published') RETURNING id`, [code])).id;

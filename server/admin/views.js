@@ -36,7 +36,8 @@ const pictures = {
   'relax-chair': 'relax-chair',
   bono: 'bono-interior',
 };
-function picture(code) {
+function picture(code, cover) {
+  if (cover) return `<img class="thumb" src="/photos/${escape(cover)}-small.webp" alt="">`;
   return Object.hasOwn(pictures, code)
     ? `<img class="thumb" src="/assets/${pictures[code]}.webp" alt="">`
     : `<span class="thumb placeholder">${icon('chair')}</span>`;
@@ -124,7 +125,7 @@ export function list(user, items, params) {
       visible
         .map(
           (p) => `<a class="line" href="/products/${escape(p.code)}">
-      <div class="identity">${picture(p.code)}<div><b>${escape(p.title)}</b><small>${escape(p.code)}${p.category ? ' · ' + escape(p.category) : ''}</small></div></div>
+      <div class="identity">${picture(p.code, p.cover)}<div><b>${escape(p.title)}</b><small>${escape(p.code)}${p.category ? ' · ' + escape(p.category) : ''}</small></div></div>
       <span class="quantity">${p.variants}</span><span class="price">${p.variants > 1 && p.price ? 'от ' : ''}${money(p.price)}</span>
       <span class="badge ${p.visibility}">${p.scheduled && p.visibility === 'published' ? 'Запланирован' : states[p.visibility]}</span>${icon('next')}</a>`
         )
@@ -162,8 +163,44 @@ export function editor(user, item, categories, saved) {
     'catalog',
     item.title,
     `
-    <form class="form" method="post" action="${path}">${revision}
-      <section class="sheet padded"><div class="identity">${picture(item.code)}<div><h2>Карточка товара</h2><small>${escape(item.code)}</small></div></div>
+    <link rel="stylesheet" href="/styles/details.css">
+    <script type="module" src="/editor.js"></script>
+    <form class="form" id="product-editor" method="post" action="${path}" data-edit="${edit}"
+      data-photos="${escape(JSON.stringify(item.photos))}" data-specs="${escape(JSON.stringify(item.specs || []))}">${revision}
+      <section class="sheet padded gallery">
+        <div class="section-top"><h2>Фотографии <span id="photo-count"></span></h2>
+        <button type="button" class="secondary" id="preview">Предпросмотр</button></div>
+        <div class="photo-grid">
+          <div><div class="frame"><img id="photo" alt="" hidden><span id="empty-photo">Нет фотографий</span></div>
+            <div id="thumbs" aria-label="Порядок фотографий"></div></div>
+          <div>
+            <fieldset id="photo-settings" ${edit ? '' : 'disabled'}>
+              <div class="section-top"><b id="photo-caption"></b><button type="button" id="cover" class="secondary">На обложку</button></div>
+              <label>Описание снимка<input id="alt" maxlength="180" placeholder="Например, вид кресла сбоку"></label>
+              <label>Для какого исполнения<select id="photo-variant"><option value="">Для всей модели</option>
+                ${item.variants.map((v) => option(v.code, v.label || v.code, null)).join('')}</select></label>
+              ${
+                edit
+                  ? `<div class="photo-tools"><button type="button" id="prev" aria-label="Сдвинуть влево">←</button>
+              <button type="button" id="next" aria-label="Сдвинуть вправо">→</button><button type="button" id="replace">Заменить</button>
+              <button type="button" id="remove">Убрать</button></div>`
+                  : ''
+              }
+            </fieldset>
+            ${
+              edit
+                ? `<label class="drop" id="drop"><strong>+ Добавить фотографии</strong>
+              <span>Перетащите файлы или нажмите для выбора</span>
+              <small>JPEG, PNG, WebP · до 10 МБ за снимок</small>
+              <input id="files" type="file" accept="image/jpeg,image/png,image/webp" multiple>
+            </label><input id="replacement" type="file" accept="image/jpeg,image/png,image/webp" hidden>`
+                : ''
+            }
+            <p id="photo-message" role="status"></p>
+          </div>
+        </div>
+      </section>
+      <section class="sheet padded"><div class="identity">${picture(item.code, item.photos[0]?.id)}<div><h2>Карточка товара</h2><small>${escape(item.code)}</small></div></div>
       <fieldset ${edit ? '' : 'disabled'}><label>Название<input name="title" required maxlength="160" value="${escape(item.title)}"></label>
       <div class="pair"><label>Категория<select name="category"><option value="">Без категории</option>
       ${categories.map((c) => option(c.id, c.title, item.category_id)).join('')}</select></label>
@@ -171,18 +208,28 @@ export function editor(user, item, categories, saved) {
         .map(([v, s]) => option(v, s, item.visibility))
         .join('')}</select></label></div>
       <label>Описание<textarea rows="4" name="description" maxlength="5000">${escape(item.description)}</textarea></label></fieldset></section>
+      <section class="sheet padded"><div class="section-top"><h2>Характеристики</h2>
+        ${edit ? '<button type="button" class="secondary" id="new-spec">+ Добавить</button>' : ''}</div>
+        <p>Размеры, материалы и другие параметры модели. Укажите единицы измерения в значении.</p>
+        <div id="specs"></div></section>
       <section class="sheet padded"><h2>Варианты и цены</h2><p>Пустая цена отображается как «По запросу».</p>
       ${item.variants
         .map(
-          (v) => `<div class="variant"><small>${escape(v.code)}</small><div class="triple">
+          (
+            v
+          ) => `<div class="variant" data-code="${v.code}"><small>${escape(v.code)}</small><div class="triple">
         <label>Исполнение<input name="label_${v.code}" value="${escape(v.label)}" maxlength="140" ${edit ? '' : 'disabled'}></label>
         <label>Артикул<input name="sku_${v.code}" value="${escape(v.sku)}" maxlength="80" ${edit ? '' : 'disabled'}></label>
         <label>Цена, ₽<input inputmode="decimal" name="price_${v.code}" placeholder="По запросу" maxlength="13"
           value="${v.price_kopecks === null ? '' : (Number(v.price_kopecks) / 100).toFixed(2).replace('.', ',')}" ${prices ? '' : 'disabled'}></label>
-      </div></div>`
+      </div><div class="pair fabrics">
+        <label>Обивка<input name="upholstery_${v.code}" value="${escape(v.upholstery)}" maxlength="100" ${edit ? '' : 'disabled'}></label>
+        <label>Цвет<input name="colour_${v.code}" value="${escape(v.colour)}" maxlength="100" ${edit ? '' : 'disabled'}></label>
+            </div></div>`
         )
         .join('')}</section>
-      <div class="actions"><button>Сохранить изменения</button><a href="/">Отмена</a></div>
+      <div class="actions save-bar"><button>Сохранить изменения</button><a href="/">Отмена</a>
+      <span id="save-message" role="status"></span></div>
     </form>
     ${
       edit

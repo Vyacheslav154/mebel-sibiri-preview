@@ -6,4 +6,5 @@ GRANT CONNECT ON DATABASE :"DBNAME" TO :"reader";
 REVOKE CREATE ON SCHEMA public FROM PUBLIC;
 GRANT USAGE ON SCHEMA storefront TO :"reader";
 GRANT SELECT ON storefront.offers TO :"reader";
+GRANT SELECT ON storefront.photos,storefront.cards TO :"reader";
 COMMIT;

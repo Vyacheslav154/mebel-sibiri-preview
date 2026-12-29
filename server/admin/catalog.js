@@ -1,15 +1,12 @@
+import { Problem } from './problem.js';
+export { Problem } from './problem.js';
+import { specs, saveGallery } from './gallery.js';
 import { createHash, randomUUID } from 'node:crypto';
 import { transaction } from '../../db/transaction.js';
 import { audit } from './auth.js';
 
 export const states = { draft: 'Черновик', published: 'Опубликован', hidden: 'Скрыт' };
 export const allowed = (user, right) => user.permissions.includes(right);
-export class Problem extends Error {
-  constructor(status, message) {
-    super(message);
-    this.status = status;
-  }
-}
 export function requireRight(user, right) {
   if (!allowed(user, right)) throw new Problem(403, 'Недостаточно прав для этого действия.');
 }
@@ -40,6 +37,8 @@ export async function categories(client) {
 export async function catalog(client) {
   return (
     await client.query(`SELECT p.code,p.title,p.visibility,c.title AS category,
+    (SELECT m.id FROM shop.media m JOIN shop.photo_data d ON d.media_id=m.id
+    WHERE m.product_id=p.id AND m.kind='image' ORDER BY m.position,m.id LIMIT 1) AS cover,
     p.publish_at>now() AS scheduled, count(v.id) AS variants,
     min(v.price_kopecks) AS price, string_agg(v.sku,' ') AS skus
     FROM shop.product p LEFT JOIN shop.category c ON c.id=p.category_id
@@ -52,7 +51,7 @@ export async function product(client, code, lock = false) {
   const {
     rows: [item],
   } = await client.query(
-    `SELECT id,code,title,description,visibility,category_id,
+    `SELECT id,code,title,description,visibility,category_id,attributes->'specs' AS specs,
     updated_at::text AS stamp FROM shop.product WHERE code=$1 AND deleted_at IS NULL
     ${lock ? 'FOR UPDATE' : ''}`,
     [code]
@@ -60,8 +59,17 @@ export async function product(client, code, lock = false) {
   if (!item) throw new Problem(404, 'Карточка не найдена.');
   item.variants = (
     await client.query(
-      `SELECT id,code,label,sku,price_kopecks,updated_at::text AS stamp
+      `SELECT id,code,label,sku,price_kopecks,attributes->>'upholstery' AS upholstery,
+    attributes->>'colour' AS colour,updated_at::text AS stamp
     FROM shop.variant WHERE product_id=$1 ORDER BY code ${lock ? 'FOR UPDATE' : ''}`,
+      [item.id]
+    )
+  ).rows;
+  item.photos = (
+    await client.query(
+      `SELECT m.id,m.alt,m.position,coalesce(v.code,'') AS variant,d.width,d.height
+    FROM shop.media m JOIN shop.photo_data d ON d.media_id=m.id LEFT JOIN shop.variant v ON v.id=m.photo_variant_id
+    WHERE m.product_id=$1 AND m.kind='image' ORDER BY m.position,m.id`,
       [item.id]
     )
   ).rows;
@@ -69,7 +77,7 @@ export async function product(client, code, lock = false) {
   return item;
 }
 
-async function edit(client, user, item, form) {
+async function edit(client, user, item, form, gallery) {
   const fields = new Set(['csrf', 'revision']);
   if (allowed(user, 'catalog_edit')) {
     for (const key of ['title', 'description', 'visibility', 'category']) fields.add(key);
@@ -77,6 +85,17 @@ async function edit(client, user, item, form) {
     const category = form.category || null;
     if (category && !(await categories(client)).some((c) => c.id === category))
       invalid('Категория не найдена.');
+    if (gallery) await saveGallery(client, item, gallery);
+    if (Object.hasOwn(form, 'specs')) {
+      fields.add('specs');
+      const pairs = specs(form.specs);
+      if (JSON.stringify(item.specs || []) !== JSON.stringify(pairs)) {
+        await client.query(`UPDATE shop.product SET attributes=attributes||$2::jsonb WHERE id=$1`, [
+          item.id,
+          { specs: pairs },
+        ]);
+      }
+    }
     const title = field(form.title, 160, true);
     const description = field(form.description, 5000);
     if (
@@ -95,6 +114,17 @@ async function edit(client, user, item, form) {
   for (const v of item.variants) {
     if (allowed(user, 'catalog_edit')) {
       fields.add('sku_' + v.code).add('label_' + v.code);
+      if (Object.hasOwn(form, 'colour_' + v.code)) {
+        fields.add('colour_' + v.code).add('upholstery_' + v.code);
+        const colour = field(form['colour_' + v.code], 100);
+        const upholstery = field(form['upholstery_' + v.code], 100);
+        if (colour !== (v.colour || '') || upholstery !== (v.upholstery || '')) {
+          await client.query(`UPDATE shop.variant SET attributes=attributes||$2::jsonb WHERE id=$1`, [
+            v.id,
+            { colour, upholstery },
+          ]);
+        }
+      }
       const sku = field(form['sku_' + v.code], 80) || null;
       const label = field(form['label_' + v.code], 140);
       if (sku !== v.sku || label !== v.label) {
@@ -113,7 +143,7 @@ async function edit(client, user, item, form) {
   await audit(client, user.id, 'edit_product', item.id);
 }
 
-export async function save(client, user, path, form) {
+export async function save(client, user, path, form, gallery) {
   if (path !== '/categories' && path !== '/new' && !/^\/products\/[a-z0-9_-]+(\/variant)?$/.test(path)) {
     throw new Problem(404, 'Страница не найдена.');
   }
@@ -165,7 +195,7 @@ export async function save(client, user, path, form) {
         field(form.label, 140, true),
       ]);
       await audit(client, user.id, 'add_variant', item.id);
-    } else await edit(client, user, item, form);
+    } else await edit(client, user, item, form, gallery);
     return '/products/' + item.code + '?saved=1';
   });
 }

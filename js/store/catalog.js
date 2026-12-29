@@ -69,12 +69,23 @@ export function applyCards(cards) {
     if (!groups.has(card.modelId)) groups.set(card.modelId, []);
     groups.get(card.modelId).push(card);
   }
+  for (const id of groups.keys()) {
+    if (!products.has(id)) products.set(id,{id,url:'#product/'+id,variants:[]});
+  }
   variants.clear();
-  for (const model of models) {
+  for (const model of products.values()) {
     const rows = groups.get(model.id) || [];
-    if (rows.length) model.title = rows[0].title;
+    const info=rows[0];
+    if (info) {
+      model.title=info.title;
+      model.category=info.category;
+      model.description=info.description;
+      model.specs=info.specs||[];
+      model.photos=(info.photos||[]).map(photo=>({...photo,src:'/photos/'+photo.id+'.webp',small:'/photos/'+photo.id+'-small.webp'}));
+    }
     model.variants = rows.map(row => ({
       id: row.variantId, label: row.label, previewKopecks: row.unitKopecks,
+      sku: row.sku, upholstery: row.upholstery, colour: row.colour,
     }));
     for (const variant of model.variants) variants.set(variant.id, { model, variant });
   }

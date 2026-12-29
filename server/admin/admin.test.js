@@ -119,3 +119,84 @@ test('Черновик, разграничение цен, публикация,
   );
   assert.equal((await request('/', editor.cookie)).headers.get('location'), '/login');
 });
+
+test('Галерея, привязка к исполнению, изоляция черновика и откат ошибочного сохранения', async () => {
+  const { readFile } = await import('node:fs/promises');
+  const { previewServer } = await import('../preview.js');
+  const live = previewServer(reader).listen(0, '127.0.0.1');
+  await once(live, 'listening');
+  try {
+    const origin = 'http://127.0.0.1:' + live.address().port;
+    const user = await signIn('editor');
+    const code = randomUUID();
+    const id = code + '-standard';
+    const path = '/products/' + code;
+    const picture = await readFile(new URL('../../db/examples/boston1-1.webp', import.meta.url));
+    await request('/new', user.cookie, { csrf: user.csrf, code, title: 'Галерея' });
+    async function submit(rows, visibility = 'draft', blob = picture) {
+      const data = new FormData();
+      const fields = {
+        csrf: user.csrf,
+        revision: await revision(path, user),
+        title: 'Галерея',
+        category: '',
+        description: 'Описание',
+        visibility,
+        ['sku_' + id]: '',
+        ['label_' + id]: 'Синий',
+        ['colour_' + id]: 'Синий',
+        ['upholstery_' + id]: 'Ткань',
+        specs: JSON.stringify([['Ширина', '510 мм']]),
+        gallery: JSON.stringify(rows),
+      };
+      for (const [name, value] of Object.entries(fields)) data.append(name, value);
+      rows.forEach((row, i) => {
+        if (!row.id) data.append('image_' + i, new Blob([blob], { type: 'image/webp' }), 'photo.webp');
+      });
+      return fetch(base + path, {
+        method: 'POST',
+        body: data,
+        headers: { cookie: user.cookie, origin: base, 'X-CSRF-Token': user.csrf },
+      });
+    }
+    const row = { id: '', variant: id, alt: 'Первый' };
+    assert.equal((await submit([row], 'draft', Buffer.from('bad file'))).status, 400);
+    assert.equal((await submit([row, { ...row, alt: 'Второй' }])).status, 200);
+    const photos = async () =>
+      (
+        await owner.query(
+          `SELECT m.id FROM shop.media m JOIN shop.product p ON p.id=m.product_id
+      WHERE p.code=$1 ORDER BY m.position`,
+          [code]
+        )
+      ).rows.map((p) => p.id);
+    const [a, b] = await photos();
+    const image = '/photos/' + b + '.webp';
+    assert.equal((await request(image)).status, 303);
+    assert.equal((await request(image, user.cookie)).headers.get('content-type'), 'image/webp');
+    assert.equal((await fetch(origin + image)).status, 404);
+    assert.equal(
+      (
+        await submit([
+          { ...row, id: b },
+          { ...row, id: b },
+        ])
+      ).status,
+      400
+    );
+    assert.deepEqual(await photos(), [a, b]);
+    assert.equal((await submit([{ ...row, id: b, variant: 'another-model' }])).status, 400);
+    assert.equal((await submit([{ ...row, id: b }], 'published')).status, 200);
+    assert.deepEqual(await photos(), [b]);
+    assert.equal((await request('/photos/' + a + '.webp', user.cookie)).status, 404);
+    const card = (await reader.cards()).find((c) => c.modelId === code);
+    assert.equal(card.photos[0].variant, id);
+    assert.deepEqual(card.specs, [['Ширина', '510 мм']]);
+    assert.equal((await fetch(origin + image)).headers.get('content-type'), 'image/webp');
+    assert.equal((await fetch(origin + '/photos/' + b + '-small.webp')).status, 200);
+    assert.equal((await submit([{ ...row, id: b }], 'hidden')).status, 200);
+    assert.equal((await fetch(origin + image)).status, 404);
+  } finally {
+    live.close();
+  }
+});

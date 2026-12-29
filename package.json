@@ -13,10 +13,12 @@
     "test:db": "node --test db/*.test.js",
     "admin": "node server/admin/server.js",
     "staff": "node server/admin/staff.js",
-    "test:admin": "node --test server/admin/admin.test.js"
+    "test:admin": "node --test server/admin/admin.test.js",
+    "db:examples": "node db/examples.js"
   },
   "dependencies": {
     "otpauth": "9.6.0",
-    "pg": "8.23.1"
+    "pg": "8.23.1",
+    "sharp": "0.35.6"
   }
 }
