@@ -74,3 +74,12 @@ test('Недопустимые коды, цены, повторы и колич�
     assert.throws(() => quote(input), InvalidCart);
   }
 });
+
+test('Данные публикации меняют название, варианты и видимость в витрине', async () => {
+  const live = await import('../js/store/catalog.js?preview');
+  live.applyCards([{ modelId:'boston7',title:'Бостон',variantId:'boston7-blue',label:'Синий',unitKopecks:250050 }]);
+  assert.equal(live.getProduct('boston7').title,'Бостон');
+  assert.equal(live.getVariant('boston7-blue').variant.previewKopecks,250050);
+  assert.equal(live.getProduct('relax-chair').variants.length,0);
+  assert.equal(live.getVariant('boston7-fixed'),undefined);
+});

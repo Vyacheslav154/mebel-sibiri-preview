@@ -18,6 +18,7 @@ function migrate(previous) {
   result.wish = productIds(previous?.wish);
   for (const id of productIds(previous?.cart).slice(0, MAX_LINES)) {
     const { variants } = getProduct(id);
+    if (!variants.length) continue;
     // В старой корзине нет типа основания. Выбор остаётся за покупателем.
     if (variants.length > 1) result.undecided.push(id);
     else result.cart.push({ variantId: variants[0].id, quantity: 1 });

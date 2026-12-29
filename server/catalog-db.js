@@ -26,6 +26,13 @@ export async function connectCatalog(connectionString) {
   }
   return {
     offers,
+    async cards() {
+      const { rows } = await pool.query(`
+        SELECT product_code, title, variant_code, label, price_kopecks
+        FROM storefront.offers ORDER BY product_code, variant_code`);
+      return rows.map(row => ({ modelId: row.product_code, title: row.title, variantId: row.variant_code,
+        label: row.label, unitKopecks: row.price_kopecks === null ? null : Number(row.price_kopecks) }));
+    },
     async estimate(items) {
       validateItems(items);
       const data = await offers(items.map(item => item.variantId));

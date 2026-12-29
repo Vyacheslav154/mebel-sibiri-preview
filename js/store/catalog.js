@@ -61,3 +61,21 @@ for (const model of models) {
 
 export const getProduct = id => products.get(id);
 export const getVariant = id => variants.get(id);
+
+// Макет определяет места для моделей и иллюстрации. Публикацией и вариантами управляет база.
+export function applyCards(cards) {
+  const groups = new Map();
+  for (const card of cards) {
+    if (!groups.has(card.modelId)) groups.set(card.modelId, []);
+    groups.get(card.modelId).push(card);
+  }
+  variants.clear();
+  for (const model of models) {
+    const rows = groups.get(model.id) || [];
+    if (rows.length) model.title = rows[0].title;
+    model.variants = rows.map(row => ({
+      id: row.variantId, label: row.label, previewKopecks: row.unitKopecks,
+    }));
+    for (const variant of model.variants) variants.set(variant.id, { model, variant });
+  }
+}

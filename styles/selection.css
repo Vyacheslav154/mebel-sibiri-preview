@@ -47,3 +47,5 @@
 }
 .list-summary { font-weight: 500; }
 #product-list [hidden] { display: none; }
+
+.hit-card[hidden] { display: none !important; }

@@ -10,9 +10,13 @@
     "start": "node server/preview.js",
     "db:migrate": "node db/cli.js migrate",
     "db:seed": "node db/cli.js seed",
-    "test:db": "node --test db/*.test.js"
+    "test:db": "node --test db/*.test.js",
+    "admin": "node server/admin/server.js",
+    "staff": "node server/admin/staff.js",
+    "test:admin": "node --test server/admin/admin.test.js"
   },
   "dependencies": {
+    "otpauth": "9.6.0",
     "pg": "8.23.1"
   }
 }

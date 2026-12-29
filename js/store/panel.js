@@ -1,4 +1,4 @@
-import { getProduct, getVariant } from './catalog.js';
+import { getProduct, getVariant, applyCards } from './catalog.js';
 import { MAX_QUANTITY, quote } from './quote.js';
 import { STORAGE_KEY, LEGACY_KEY, readSelection, setQuantity } from './selection.js';
 
@@ -14,6 +14,18 @@ const price = value => value === null ? 'Цена по запросу' : money.f
 
 const postgres = document.querySelector('meta[name="store-api"]')?.content === 'postgres';
 const amounts = new Map();
+
+let catalogReady = !postgres;
+if (postgres) {
+  try {
+    const response = await fetch('/api/cards', { signal: AbortSignal.timeout(5000) });
+    if (!response.ok) throw Error();
+    applyCards(await response.json());
+    catalogReady = true;
+  } catch {
+    // Выбор в браузере сохраняется. Цены макета при сбое не используются.
+  }
+}
 
 let storage;
 try { storage = window.localStorage; } catch { /* Закрытый режим браузера. */ }
@@ -81,7 +93,7 @@ function add(variant) {
 
 function appendChoices(parent, model) {
   for (const variant of model.variants) {
-    const label = variant.label + (cartItem(variant.id) ? ' (в корзине)' : '');
+    const label = (variant.label || variant.id) + (cartItem(variant.id) ? ' (в корзине)' : '');
     parent.append(button(label, label, () => add(variant), 'list-choice'));
   }
 }
@@ -167,7 +179,7 @@ function renderDialog() {
   const heading = dialog.querySelector('h2');
   if (view === 'choose') {
     heading.textContent = choosing.title;
-    rows.append(element('p', postgres ? 'Выберите основание.' : 'Выберите основание. Цена уточняется у фабрики.'));
+    rows.append(element('p', postgres ? 'Выберите исполнение.' : 'Выберите основание. Цена уточняется у фабрики.'));
     appendChoices(rows, choosing);
     return;
   }
@@ -213,7 +225,12 @@ function refresh() {
   }
   for (const node of document.querySelectorAll('[data-add]')) {
     const model = getProduct(node.dataset.add);
-    node.textContent = model.variants.length > 1 ? 'Выбрать основание' :
+    if (!catalogReady || !model.variants.length) {
+      node.disabled = true;
+      node.textContent = 'Недоступно';
+      continue;
+    }
+    node.textContent = model.variants.length > 1 ? (postgres ? 'Выбрать вариант' : 'Выбрать основание') :
       cartItem(model.variants[0].id) ? 'В корзине' : 'Добавить в корзину';
   }
   const count = state.cart.reduce((n, item) => n + item.quantity, state.undecided.length);
@@ -226,20 +243,14 @@ function refresh() {
   if (dialog.open) renderDialog();
 }
 
-async function renderPrices() {
-  let prices;
-  if (postgres) {
-    try {
-      const response = await fetch('/api/offers');
-      if (!response.ok) throw Error();
-      prices = new Map((await response.json()).map(row => [row.variantId, row.unitKopecks]));
-    } catch { /* При сбое не подставляем цены макета. */ }
-  }
+function renderPrices() {
   for (const card of document.querySelectorAll('.hit-card[data-item]')) {
     const model = getProduct(card.dataset.item);
     const target = card.querySelector('[data-price]');
     if (postgres) {
-      const values = model.variants.map(item => prices?.get(item.id)).filter(Number.isSafeInteger);
+      card.hidden = !model.variants.length;
+      card.querySelector('h3').textContent = model.title;
+      const values = catalogReady ? model.variants.map(item => item.previewKopecks).filter(Number.isSafeInteger) : [];
       const prefix = model.variants.length > 1 ? 'от ' : '';
       target.textContent = values.length ? prefix + price(Math.min(...values)) : price(null);
     } else if (model.reference) {
@@ -249,7 +260,7 @@ async function renderPrices() {
     } else target.textContent = price(model.variants[0].previewKopecks);
   }
 }
-void renderPrices();
+renderPrices();
 
 document.addEventListener('click', event => {
   const target = event.target.closest('[data-wish],[data-add],[data-open-list]');
