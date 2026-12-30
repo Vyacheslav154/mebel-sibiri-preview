@@ -1,0 +1,187 @@
+body:has(.furniture[open]) {
+  overflow: hidden;
+}
+dialog.furniture {
+  position: fixed;
+  inset: 0;
+  width: min(1070px, 95vw);
+  max-width: 95vw;
+  max-height: 92dvh;
+  background: #fffefa;
+  color: #22332b;
+  border: 0;
+  border-radius: 20px;
+  margin: auto;
+  padding: 0;
+  overflow: auto;
+  overscroll-behavior: contain;
+  box-shadow: 0 15px 70px #11292224;
+  font:
+    15px/1.5 'Segoe UI',
+    Arial,
+    sans-serif;
+}
+.furniture::backdrop {
+  background: #10231ee0;
+}
+.furniture * {
+  box-sizing: border-box;
+}
+.fd-layout {
+  display: grid;
+  grid-template-columns: 54% 46%;
+  min-height: 450px;
+}
+.furniture button {
+  cursor: pointer;
+  min-height: 0;
+  border: 0;
+  padding: 0;
+  border-radius: 8px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+.furniture .fd-close {
+  position: absolute;
+  z-index: 1;
+  right: 14px;
+  top: 14px;
+  background: #f0f1eb;
+  border-radius: 100%;
+  height: 38px;
+  width: 38px;
+  font: 26px/1 Arial;
+  color: #243f32;
+}
+.fd-gallery {
+  background: #f3f2ec;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  min-width: 0;
+  padding: 24px;
+  gap: 14px;
+}
+.fd-large {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 4/3;
+  object-fit: contain;
+  max-height: 60dvh;
+  border-radius: 11px;
+}
+.fd-strip {
+  display: flex;
+  gap: 10px;
+  overflow: auto;
+  padding: 3px;
+}
+.fd-strip button {
+  flex: none;
+  background: white;
+  width: 76px;
+  height: 60px;
+  overflow: hidden;
+}
+.fd-strip button[aria-pressed='true'] {
+  outline: 2px solid #29523f;
+  outline-offset: 1px;
+}
+.fd-strip img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.fd-info {
+  min-width: 0;
+  padding: 54px 36px 36px;
+  overflow-wrap: anywhere;
+}
+.fd-kicker {
+  font-size: 11px;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  font-weight: 600;
+  color: #68786f;
+}
+.fd-info h2 {
+  font:
+    normal clamp(27px, 3vw, 39px)/1.15 Georgia,
+    serif;
+  letter-spacing: -0.03em;
+  margin: 10px 0 18px;
+  text-transform: none;
+  text-align: left;
+}
+.fd-info .fd-description {
+  font-size: 15px;
+  line-height: 1.55;
+  white-space: pre-line;
+  margin: 0 0 18px;
+  color: #444d49;
+}
+.fd-info select {
+  width: 100%;
+  padding: 10px;
+  border: 1px solid #b5c2ba;
+  border-radius: 8px;
+  font: inherit;
+  background: white;
+}
+.fd-info dl {
+  display: grid;
+  grid-template-columns: 41% 59%;
+  margin: 16px 0;
+}
+.fd-info dt,
+.fd-info dd {
+  font-size: 14px;
+  margin: 0;
+  border-bottom: 1px solid #e6e5df;
+  padding: 8px 0;
+}
+.fd-info dd {
+  text-align: right;
+  font-weight: 500;
+}
+.fd-info dt,
+.fd-note,
+.fd-placeholder {
+  color: #69736c;
+}
+.fd-price {
+  display: block;
+  font-size: 21px;
+  margin: 20px 0 12px;
+}
+.furniture .fd-add {
+  width: 100%;
+  padding: 14px 18px;
+  background: #244f40;
+  color: white;
+  font:
+    600 15px 'Segoe UI',
+    Arial,
+    sans-serif;
+}
+@media (max-width: 750px) {
+  .fd-layout {
+    display: block;
+  }
+  .fd-gallery {
+    padding: 12px;
+    gap: 6px;
+  }
+  .fd-info {
+    padding: 21px;
+  }
+  .fd-strip button {
+    width: 62px;
+    height: 50px;
+  }
+  .fd-large {
+    max-height: 42dvh;
+  }
+}

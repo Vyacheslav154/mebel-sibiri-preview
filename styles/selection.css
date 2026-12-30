@@ -1,0 +1,51 @@
+/* Общее окно избранного, выбора основания и корзины. */
+#product-list {
+  width: min(460px, calc(100% - 24px));
+  max-height: 80vh;
+  max-height: 80svh;
+  padding: clamp(16px, 4vw, 24px);
+  border: 0;
+  border-radius: 15px;
+  color: #292724;
+  background: white;
+  overscroll-behavior: contain;
+  overflow-wrap: anywhere;
+}
+#product-list::backdrop { background: #19171470; }
+.list-heading, .list-controls, .list-stepper {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+.list-heading h2 { margin: 0; font-size: clamp(20px, 6vw, 28px); }
+#product-list button {
+  min-height: 44px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  cursor: pointer;
+  font: inherit;
+  color: inherit;
+}
+#product-list .list-close { min-width: 44px; font-size: 28px; }
+.list-row { padding: 14px 0; border-bottom: 1px solid #dedbd6; }
+.list-row > a { display: block; font-weight: 500; }
+.list-row small, .list-warning { display: block; font-size: 14px; color: #655f57; }
+.list-controls { flex-wrap: wrap; margin-top: 6px; font-size: 14px; }
+#product-list .list-stepper button { width: 44px; background: #f3f0e9; border-radius: 6px; font-size: 20px; }
+#product-list button:disabled { opacity: .48; cursor: default; }
+.list-stepper span { min-width: 2em; text-align: center; }
+#product-list .list-remove { text-decoration: underline; text-underline-offset: 3px; }
+#product-list .list-choice {
+  display: block;
+  width: 100%;
+  margin-top: 10px;
+  padding: 8px;
+  border: 1px solid #cdc6ba;
+  border-radius: 6px;
+}
+.list-summary { font-weight: 500; }
+#product-list [hidden] { display: none; }
+
+.hit-card[hidden] { display: none !important; }
